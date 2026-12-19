@@ -17,6 +17,55 @@ aside{border-left:1px solid var(--line);background:var(--panel);min-width:0;disp
 @media(max-width:430px){.picks button{padding:4px 5px}.toolrow svg{width:15px}.brand{font-size:15px}.tabs button{font-size:11px;padding:4px}.tabs{padding:3px}header{padding:0 7px}.legend{grid-template-columns:1fr 1fr}}
 @media(max-width:365px){.picks button{padding:4px}.brand .logo,.picks .sep{display:none}.picks button svg{display:inline-block;width:14px}.toolrow .square{padding:5px}.picks button{padding:4px}.picks{padding:2px}}
 @media(max-width:330px){.picks button{padding:3px}.toolrow{left:3px;right:3px}}@media print{.swatch{print-color-adjust:exact;-webkit-print-color-adjust:exact}body{overflow:visible;background:white;color:black;--line:#bbb;--sub:#444;--accent:#176460}#app,#tip{display:none!important}#print{display:block}#print h2{margin:18px 0 6px}#print td,#print th{font-size:10pt;padding:4px}tr{break-inside:avoid}thead{display:table-header-group}}
+
+nav{overflow-y:auto}
+body.testing #readout,body.testing #boards [data-act="board:0"],body.testing #boards .sep,body.testing [data-act=pair],body.testing #hint,body.testing [data-act=search]{display:none}
+body.testing #app{grid-template-columns:80px minmax(0,1fr) min(370px,36vw)}
+.bench{font-family:"Segoe UI",Arial,sans-serif;font-size:14px}
+.bench p{line-height:1.65;color:var(--text)}
+.bench .warm{color:var(--warm)}
+.bench .mint{color:var(--accent)}
+.bench select{min-width:0;width:0;font-size:13px}
+.bench progress{width:100%;height:5px;accent-color:var(--accent);border:none;background:var(--line)}
+.bench progress::-webkit-progress-bar{background:var(--line)}
+.bench progress::-webkit-progress-value{background:var(--accent)}
+.bench .retry{background:#832c3a;color:white}
+.bench section{gap:10px}
+.probePath{text-align:center;font:600 13px/2 Consolas,monospace;border-radius:8px;background:var(--dark);padding:6px;color:var(--accent)}
+.probePath span{color:var(--warm)}
+.pinGrid,.powerPair{display:grid;gap:5px;grid-template-columns:repeat(auto-fit,minmax(135px,1fr))}
+.powerPair{grid-template-columns:auto 1fr 1fr;align-items:center}
+.testPin{font:12px Consolas,monospace;gap:4px;padding:6px;justify-content:space-between}
+.testPin b{color:var(--accent)}
+.testPin em{font-style:normal;color:var(--sub);font-size:11px}
+.testPin.glow em{color:var(--warm)}
+.testPin.on,#benchDock button.on{border-color:var(--accent)}
+#benchDock{position:absolute;bottom:78px;left:50%;transform:translateX(-50%);max-width:calc(100% - 36px);padding:10px 14px;overflow:auto;text-align:center}
+.testCaption{font-size:13px;color:var(--sub);margin-bottom:6px;white-space:nowrap}
+.testCaption strong{color:var(--accent);margin-right:6px}
+.testLamps{display:flex;gap:5px;min-width:max-content;justify-content:center}
+.testLamps button{display:grid;justify-items:center;gap:3px;min-width:46px;padding:7px 9px;font:12px Consolas,monospace}
+.testLamps i{width:14px;height:14px;border:1px solid #9b7373;background:#502f36;border-radius:50%}
+.testLamps i.ON,.testLamps i.FLASH{background:#ff5549;border-color:#ffb5a3;box-shadow:0 0 10px #ff543ea8}
+.testLamps i:not(.ON,.OFF,.FLASH){display:none}
+.testLamps small{font-size:11px}
+@media(max-height:680px) and (min-width:871px){#benchDock{bottom:65px;padding:5px}.testCaption{display:none}.testLamps button{display:flex}nav{gap:4px;padding:4px 0}}
+@media(max-width:870px){
+ body.testing #app{grid-template-columns:minmax(0,1fr)}
+ nav button{width:14.28%;padding:2px;font-size:clamp(8px,2.5vw,11px)}
+ #benchDock{bottom:51px;padding:4px 6px;max-width:calc(100% - 10px)}
+ .testLamps{gap:2px}.testLamps button{min-width:33px;padding:3px 4px;font-size:11px;gap:2px}
+ .testLamps i{width:10px;height:10px}.testCaption{font-size:11px;margin-bottom:2px}
+ .testLamps small{font-size:10px}body.testing #map{display:none}
+}
+@media(max-height:720px) and (max-width:870px){#benchDock{display:none}}
+
+body.testing #map{display:none}
+body.testing #panel{scrollbar-gutter:stable}
+@media(min-width:871px) and (max-width:1050px){body.testing #app{grid-template-columns:72px minmax(0,1fr) 335px}}
+@media(min-width:871px) and (max-height:680px){.testLamps button{display:grid}.testLamps small{display:none}}
+.probePath button{min-height:30px;font:600 12px Consolas,monospace;padding:3px 6px;color:var(--accent);border:1px solid var(--line)}
+@media(max-width:360px){.probePath{font-size:11px}}
 </style></head>
 <body><div id="app"></div><script>
 "use strict";
@@ -541,6 +590,7 @@ async function functional(){
 verifyLayout();
 
 const paths={
+ led:'M7 16V9a5 5 0 0 1 10 0v7M5 16h14M10 16v5m4-5v4M3 6l-1-1m19 1 1-1M12 2V1',
 wave:'M2 13h5V5h5v14h5v-6h5',board:'M3 4h18v16H3z M3 12h18 M7 8h1m3 0h1m3 0h1M7 16h1m3 0h1m3 0h1',
 scheme:'M3 3h6v6H3zM15 15h6v6h-6zM9 6h9v9M6 9v9h9',sun:'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5',
 explore:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
@@ -559,9 +609,9 @@ sq=(a,t,k,c='')=>btn(a,t,icon(k),'square '+c),lit=(t)=>'<span class="eyebrow">'+
 let page='Explore',schem=false,bs=[],pairing=false,day=get('day',false),selection=null,focus=null,mini=()=>matchMedia('(max-width:870px)').matches,
 sim=model(),running=false,pot=64,fast=false,speed=1,clocks=new Set(),lastFrame=0,phase=0,testsDone=false,working=false,
 buildIndex=get('index',0),completed=new Set(get('done',[])),partTab='BOM',showStep=true,layer={power:true,clock:true,BCD:true,segments:true,control:true,inputs:true,labels:true},
-modes={Explore:'explore',Build:'build',Simulate:'sim',Parts:'parts',Checks:'checks',Guide:'book'};
+modes={Explore:'explore',Build:'build','LED Test':'led',Simulate:'sim',Parts:'parts',Checks:'checks',Guide:'book'};
 sim.set('CLK555',0);sim.toggle('FORMAT',1);sim.seed(10*3600+24*60+36);sim.toggle('RUN',1);
-$('app').innerHTML='<header><div class="brand row"><span class="logo">'+icon('wave',25)+'</span>Clockbench<span class="project">ANU &nbsp; / &nbsp; Digital Logic 2</span></div><div id="views" class="tabs"></div><div id="read"><canvas id="readout" width="304" height="72" style="width:152px;height:36px"></canvas>'+sq('theme','Light or dark theme','sun','plain')+'</div></header><nav></nav><main><canvas id="stage" tabindex="0" aria-label="Interactive GL-12 board stack. Drag to pan, use plus and minus to zoom."></canvas><div class="toolrow"><div class="picks float" id="boards"></div><div class="picks float">'+btn('layers','Signal layers',icon('layers')+'<span class="hideSmall">Layers</span>','square')+sq('search','Find net or part','search')+'</div></div><div id="layers" class="float" hidden></div><div id="zoom" class="float">'+sq('minus','Zoom out','minus')+'<span id="scale"></span>'+sq('plus','Zoom in','plus')+sq('fit','Fit selection','fit')+sq('home','Fit width','home')+'</div><canvas id="map" class="float" width="150" height="298" aria-label="Board mini-map"></canvas><div id="hint" class="float row">'+icon('hand',15)+' Drag to pan</div></main><aside class="collapsed"><div id="phead"></div><div id="panel"></div></aside>';
+$('app').innerHTML='<header><div class="brand row"><span class="logo">'+icon('wave',25)+'</span>Clockbench<span class="project">ANU &nbsp; / &nbsp; Digital Logic 2</span></div><div id="views" class="tabs"></div><div id="read"><canvas id="readout" width="304" height="72" style="width:152px;height:36px"></canvas>'+sq('theme','Light or dark theme','sun','plain')+'</div></header><nav></nav><main><canvas id="stage" tabindex="0" aria-label="Interactive GL-12 board stack. Drag to pan, use plus and minus to zoom."></canvas><div class="toolrow"><div class="picks float" id="boards"></div><div class="picks float">'+btn('layers','Signal layers',icon('layers')+'<span class="hideSmall">Layers</span>','square')+sq('search','Find net or part','search')+'</div></div><div id="layers" class="float" hidden></div><div id="zoom" class="float">'+sq('minus','Zoom out','minus')+'<span id="scale"></span>'+sq('plus','Zoom in','plus')+sq('fit','Fit selection','fit')+sq('home','Fit width','home')+'</div><div id="benchDock" class="float" hidden></div><canvas id="map" class="float" width="150" height="298" aria-label="Board mini-map"></canvas><div id="hint" class="float row">'+icon('hand',15)+' Drag to pan</div></main><aside class="collapsed"><div id="phead"></div><div id="panel"></div></aside>';
 document.body.insertAdjacentHTML('beforeend','<div id="tip"></div><div id="print"></div>');
 const aside=document.querySelector('aside'),stage=$('stage'),ctx=stage.getContext('2d'),visible=()=>bs.length?bs:[1,2,3,4,5,6,7],yb=b=>visible().indexOf(b)*H,sceneH=()=>visible().length*H+1.5,
 signalLayer=g=>g==='ground'?'power':g.startsWith('bit')?'BCD':g,labels={power:'+5 V',ground:'Ground',clock:'Clock / RCO',bit0:'BCD · 0',bit1:'BCD · 1',bit2:'BCD · 2',bit3:'BCD · 3',segments:'Segments',control:'Control',inputs:'Inputs'},swatch=g=>'<i class="swatch" style="background:'+palette[g]+'"></i>',
@@ -575,8 +625,9 @@ function resize(){
 }
 function fit(all=true,b=null){
  let h=b?H:sceneH(),a=(vw-24)/75;
- zoom=Math.max(1,all?Math.min(a,(vh-128)/h):a);
- ox=(vw-W*zoom)/2;oy=all?(vh-h*zoom)/2+4-(b?yb(b)*zoom:0):mini()?65:80;
+ const space=page==='LED Test'&&vh>275?(mini()?55:90):0;
+ zoom=Math.max(1,all?Math.min(a,(vh-128-space)/h):a);
+ ox=(vw-W*zoom)/2;oy=all?(vh-h*zoom-space)/2+4-(b?yb(b)*zoom:0):mini()?65:80;
  schedule()
 }
 function zoomAt(f,x=vw/2,y=vh/2){let n=Math.min(100,Math.max(1.2,zoom*f));ox=x-(x-ox)*n/zoom;oy=y-(y-oy)*n/zoom;zoom=n;schedule()}
@@ -678,7 +729,7 @@ function packageDraw(p){
  rect(left,top,m-.18,t,.19,grad(top,t,'#51565d','#292d33','#23262c','#15181d'),'#10151c',.09);
  rect(left+.16,top+.16,m-.5,t-.36,.12,display?'#211e22':'#2b2e33');
  if(display){
- seven(x+2,y,1.06,sim.light(p.d));circle(x+3.96,y+2.69,.21,'#462b2d');
+ seven(x+2,y,1.06,benchLight(p.d));circle(x+3.96,y+2.69,.21,'#462b2d');
  }else{
  circle(left,y,.43,'#11161b','#676b70',.045);circle(x+.1,y+.83,.14,'#12151a','#626972',.04);
  txt(p.value,x+(m-1)*.5,y-.12,m===4?.69:.81,txtcol,650);
@@ -686,7 +737,7 @@ function packageDraw(p){
  }
  }else{
  rect(left,top,m-.18,t,.08,day?'#e1eaf6':'#233347','#8098b7',.09);
- if(display)seven(x+2,y,.8,sim.light(p.d));
+ if(display)seven(x+2,y,.8,benchLight(p.d));
  else txt(p.id+' '+p.value,x+(m-1)/2,y,m===4?.46:.56,txtcol,600);
  for(let k of p.pins)txt(k.num,k.h.x,y+(k.h.y<p.y?-1:1)*(t/2-.39),.46,txtcol)
  }
@@ -696,7 +747,7 @@ function packageDraw(p){
 function discrete(p){
  let [a,z]=p.pins.map(k=>k.h),x=a.x,y=a.y+yb(p.b),u=z.x,v=z.y+yb(p.b),mx=(x+u)/2,my=(y+v)/2,ink=day?'#253445':'#d8e5ef';
  if(p.kind==='dip'){
- let x0=a.x,y0=y,y1=v,on=p.value==='FAST'?!fast:!!sim.v[p.value],first=p.pos===1;
+ let x0=a.x,y0=y,y1=v,on=page==='LED Test'?p.pos!==4&&!!benchCase.dip:p.value==='FAST'?!fast:!!sim.v[p.value],first=p.pos===1;
  if(schem){line([[x0,y0],[x0,y0+.9]],ink,.08);line([[x0,y1],[x0,y1-.9]],ink,.08);line([[x0,y1-.9],[x0+(on?0:.5),y0+.9]],ink,.08)}
  else{rect(x0-.5,y0-.55,1,y1-y0+1.1,.08,'#c0392b','#7d1f15',.05);rect(x0-.22,y0+.25,.44,y1-y0-.5,.06,'#22252a');rect(x0-.22,on?y0+.25:(y0+y1)/2,.44,(y1-y0-.5)/2,.06,'#f4f6f8');txt(String(p.pos),x0,y1+.2,.32,'#fff',700)}
  if(layer.labels&&zoom>7)txt(['MODE','12H','RUN','1Hz'][p.pos-1],x0,y0-.95-(p.pos%2?0:.45),.34,schem?(day?'#253445':'#d8e5ef'):'#26323f',700);
@@ -738,7 +789,7 @@ if(p.kind==='key'||p.kind==='switch'||p.kind==='pot'){
  }
  if(p.dot){
  x=a.x;my=(y+v)/2;mx=x;
- let on=!sim.read('COLON');
+ let on=page==='LED Test'?benchCase.outputs.includes('COLON'):!sim.read('COLON');
  if(!schem){line([[x,y],[x,v]],'#9aa1a8',.1)}
  if(schem){
  line([[x,y],[x,v]],'#8199ae',.09);circle(x,my,.55,on?'#e65a4d':'#35465b');
@@ -805,6 +856,7 @@ function draw(){
  let important=[],muted=sel||partSel||build;
  for(let w of D.wires){
  let hi=build?build.w===w:sel?w.n===sel:partSel?.pins.some(k=>k.n===w.n&&![V,G].includes(k.n));
+ if(page==='LED Test'&&crossW(w))continue;
  if(!hi&&!layer[signalLayer(w.group)])continue;
  if(page==='Build'&&plan.startsWith('B')&&crossW(w)&&!hi)continue;
  if(page==='Build'&&plan.startsWith('J')&&!hi&&!(crossW(w)&&Math.max(w.a.b,w.z.b)===+plan.slice(1)))continue;
@@ -837,6 +889,7 @@ function draw(){
  }
  let picked=build?.w||wireSel;
  if(picked)for(let h of [picked.a,picked.z])if(vis.includes(h.b)){let x=h.x,y=h.y+yb(h.b);circle(x,y,.58,null,'#06b58f',.23);rect(x-1.85,y-1.92,3.7,1.08,.2,'#103a3a');txt(h.r+h.c,x,y-1.36,.71,'#99ffe9',700)}
+ if(page==='LED Test'&&!selection)benchDraw();
  $('scale').textContent=Math.round(zoom/15*100)+'%';
  readout($('readout'));readout($('simLed'));mapDraw();updateSim()
 }
@@ -1023,7 +1076,197 @@ detail('B1 display current and buzzer','<p>Each common-anode display uses one 15
 detail('Model boundaries','<p>Gate events use nominal nanosecond delays, including 24–30 ns counter bit skew. RC delay nodes use 14.5 µs rise and 420 ns fall estimates. The 555 is a calculated oscillator. Browser speed also depends on rendering and foreground tab activity. The 65-second test preset is simulation-only. Switches use settled contact states. No analog transient, bounce, thermal, setup/hold, metastability, stray capacitance or worst-case delay analysis is included.</p><p>Static loads use 20 µA / 0.4 mA per LS input, doubled for LS83A and LS153 selects. Check your manufacturer’s ratings. Verify PULSE, reload widths, CLR and carry edges on a scope. Footprint checks cover holes and nominal on-board body envelopes. Check passive body clearance and raised wire crossings by hand.</p>'),
 detail('Datasheets',Object.entries({'SN74LS112A':'https://www.ti.com/lit/ds/symlink/sn74ls112a.pdf','HD74LS190':'https://www.renesas.com/en/document/dst/hd74ls190-datasheet?r=526446','LS83A':'https://senzor.robotika.sk/zp/Motorola74LS83A.pdf','BC547B':'https://www.onsemi.com/download/data-sheet/pdf/bc550-d.pdf',...Object.fromEntries(['sn74ls47','sn74ls153','sn74ls14','sn74ls07','sn74ls30','sn74ls11','ne555'].map(n=>[n.toUpperCase(),'https://www.ti.com/lit/ds/symlink/'+n+'.pdf']))}).map(([k,u])=>'<p><a href="'+u+'" target="_blank" rel="noopener">'+k+'</a></p>').join('')))+names.map((_,i)=>guideBoard(i+1)).join('')
 }
+// Bench tests use temporary connections only. Keep D.wires and the assembly plan unchanged.
+const benchMarks=get('bench-v1',{}),benchSteps={};
+let benchIndex=0,benchPoint=null,benchCase=null;
+function benchHole(b,n){
+ const holes=D.nets[n].groups.filter(s=>s.b===b).flatMap(s=>s.holes)
+  .filter(h=>!h.pin&&!h.block&&(!h.wire||crossW(h.wire)));
+ // Prefer the hole reserved for the disconnected jumper.
+ return holes.sort((a,z)=>(!!z.wire-!!a.wire)||(+!!a.cover-!!z.cover))[0]
+}
+function benchInputs(b){
+ const inputs={};
+ for(const n of Object.values(D.nets)){
+  const here=n.pins.filter(k=>k.p.b===b);
+  if([V,G,'TIME','CV','DIS'].includes(n.name)||!here.some(k=>k.role==='in')||
+     here.some(k=>['out','oc'].includes(k.role)||['r','pot'].includes(k.p.kind)))continue;
+  inputs[n.name]=+n.name.startsWith('/')
+ }
+ return inputs
+}
+function benchBuild(b){
+ const list=[],base=benchInputs(b);
+ const bits=(d,x,k=4)=>Object.fromEntries(range(k).map(i=>[d+i,x>>i&1]));
+ const add=(name,tip,inputs,outputs,extra={})=>list.push({b,name,tip,inputs:{...base,...inputs},outputs,...extra});
+ if(b===1){
+  for(let [i,d] of digits.entries())for(let num of [1,8]){
+   const leds=[...patterns[num]].map(l=>segNet(d,l));
+   add('DS'+(i+1)+' · '+d+' = '+num,'وصّل الأطراف المحددة بالأرضي، كل طرف من خلال مقاومة إضافية 330 Ω. المفروض يظهر رقم '+num+' على الشاشة دي بس.',{},leds,{ground:true,pattern:patterns[num],digit:d})
+  }
+  for(const a of [false,true])add('DS7 · '+(a?'A':'P'),'وصّل كل نقطة محددة بالأرضي من خلال 330 Ω. راقب حرف '+(a?'A':'P')+' على آخر شاشة.',{},a?['AP.MAIN','AP.C']:['AP.MAIN'],{ground:true,digit:'AP',pattern:a?'abcefg':'abefg'});
+  add('LED1 + LED2','وصّل COLON بالأرضي. النقطتين ينوروا مع بعض، وكل واحدة ليها مقاومة 330 Ω على البوردة.',{},['COLON'],{ground:true});
+ }
+ if(b===2){
+  for(let [i,d] of digits.entries())for(let num of i?[0,1,2,5,8]:[0,1,2,3]){
+   const p=i<2?'D'+d:d;
+   add('U'+(i+1)+' · '+d+' = '+num,'اختبر مخارج الحروف بلمبة واحدة بالتتابع. المفروض تنور عند <bdi dir="ltr">'+patterns[num].split('').join(', ')+'</bdi> فقط. سيب مقاومات BI مكانها.',bits(p,num,i?4:2),[...abc].map(l=>segNet(d,l)))
+  }
+  for(const x of [0,1])add('Q1 + Q2 · '+(x?'ON':'OFF'),'الترانزستورين ليهم مقاومات على البوردة. '+(x?'سيب القاعدتين من غير جامبر خارجي.':'وصّل القاعدتين بالأرضي فقط.'),{},['AP.MAIN','AP.C'],{bases:x});
+ }
+ if(b===3){
+  const reset=['/LH','/LM','/LS','/CLR'];
+  for(const [clk,u,t] of [['SCLK','SU','ST'],['MCLK','MU','MT'],['HCLK','HU','HT']]){
+   for(let count of [0,1,9,10]){
+    add(clk+' · '+String(count).padStart(2,'0'),'ابدأ من الصفر كل مرة. ثبّت خطوط LOAD الأربعة على الأرضي وقت التشغيل، ثم حرّرها مع بقاء مقاومات الرفع. '+(count?'ابعت '+count+' نبضات نظيفة على '+clk+' (من 5 إلى 0 ثم 5 فولت). العد على الحافة الصاعدة.':'ما تبعتش نبضات.')+' اقرأ العشرات ثم الآحاد، من البت 3 إلى 0.',{SCLK:1,HCLK:1,MCLK:1},[t,u].flatMap(d=>[3,2,1,0].map(k=>d+k)),{reset,clk,count});
+   }
+  }
+ }
+ if(b===4){
+  for(const h of [0,11,12,13,23]){
+   const u=h%10;
+   add('12 h · '+h+' → '+(h%12||12)+(h<12?' AM':' PM'),'حاكي الساعة '+h+' بنظام 24 ساعة. الخرج Tens12 للعشرات، وDHU للآحاد، وAM يساوي 1 قبل الظهر. U10 هنا إشارة من B6.',{...bits('HT',Math.floor(h/10),2),...bits('HU',u),EN12:1,U10:+((u&3)===3)},['Tens12','DHU3','DHU2','DHU1','DHU0','AM'])
+  }
+  add('24 h · 19','اقفل التحويل. المفروض آحاد الساعات تعدّي زي ما هي، وتقرأ 1001.',{HT0:1,HU3:1,HU0:1},['DHU3','DHU2','DHU1','DHU0']);
+  for(let x of [0,1])add('DIP 1–3 · '+(x?'ON':'OFF'),'حرّك أول 3 مفاتيح على '+(x?'ON':'OFF')+' واختبر مخارجهم. سيب المفتاح الرابع OFF.',{},sw.map(k=>'raw.'+k),{dip:x});
+  add('DIP 4 · S9','افصل التغذية وفرّغ المكثفات. اختبر الاستمرارية بالملتيميتر بين النقطتين. مع ON فيه اتصال، ومع OFF مفيش اتصال مستمر. متوصلش لمبة أو تغذية على TIME.',{},['TIME','SLOW'],{meter:true})
+ }
+ if(b===5){
+  for(let [label,v] of [['Normal',{}],['Seconds · 60',{ST2:1,ST1:1}],['Minutes · 60',{MT2:1,MT1:1}],['Hours · 24',{HT1:1,HU2:1}],['Clear',{'/CLR':0}]]){
+   add(label,'ثبّت المداخل زي الجدول. راقب خطوط التحميل بعد ما تستقر. اللمبة بتنور على الخط المطلوب تصفيره.',v,['/LS','/LM','/LH'])
+  }
+  for(let x of [0,1])add('Clock gates · '+x,'اختبر تمرير نبضة الثواني والحمل. بنحاكي إشارات الرجوع من B6 بمداخل ثابتة.',{CE:x,EN:x,PULSE:1,Swrap:1,Mwrap:1},['SCLK','/SC','/MC']);
+  for(let x of [0,1])add('Display select · '+(x?'12 h':'24 h'),'افحص اختيار العشرات ومخارج التحكم. مخارج BASE مفتوحة المجمع، ولمبة الاختبار بمقاومتها هي الحمل.',{HT1:1,EN12:x,Tens12:1,AM:x,ALARM:x},['DHT1','DHT0','BASE.A','BASE.C','BASE.Z'])
+ }
+ if(b===6){
+  const def={CLK555:1,'ST.RCO':1,'MT.RCO':1,'BASE.Z':0};
+  for(let x of [0,1])add('Clock · '+(x?'Run':'Edit'),'ثبّت /CLR على الأرضي عند التشغيل وبعدين حرّره. افحص إشارات التشغيل وتفعيل ضبط الوقت.',{...def,RUN:x,FORMAT:x},['CE','EDIT','EN','EN12'],{reset:['/CLR']});
+  for(const x of [0,1])add('Set buttons · '+(x?'Held':'Idle'),'بعد تحرير /CLR، حاكي زراير ضبط الساعات والدقايق بالمداخل الموضحة.',{...def,'/SET-H':1-x,'/SET-M':1-x},['HCLK','MCLK'],{reset:['/CLR']});
+  for(let zero of [0,1])add('Timer · '+(zero?'Zero':'Counting'),'حرّر /CLR بعد التشغيل. اضغط مفتاح /PRE المؤقت للأرضي ثم سيبه، وبعدها نزّل CLK555 من 5 إلى 0 مرة واحدة. افحص ALARM باللمبة والبازر مفصول منطقيًا.',{...def,TIMER:1,...Object.fromEntries(digits.map(d=>[d+'.MAX',zero]))},['REQ','ARM','DN','EN','ALARM'],{reset:['/CLR'],timer:true});
+  add('BZ1 · Buzzer','مع وجود R59، سيب BASE.Z مفتوح للحظة عشان تسمع البازر. رجّعه للأرضي بمفتاح لإسكاته. دي تجربة مستقلة عن خرج ALARM.',{...def,'BASE.Z':1},['BASE.Z'],{sound:true,reset:['/CLR']})
+ }
+ if(b===7){
+  const ready={EDIT:1,ALLOW:1,FALL:0,'raw.TIMER':1,'raw.FORMAT':1,'raw.RUN':1};
+  add('U33 · NE555','اضبط RV1 قرب أكبر مقاومة. راقب COLON بعد استقرار التغذية. المفروض اللمبة تومض حوالي 7 مرات في الثانية عند 100 kΩ لأن مكثف B4 مفصول.',ready,['COLON'],{blink:true});
+  for(const [j,k] of keys.entries())add('S'+(j+1)+' · '+k,'استنى 3 ثواني بعد التشغيل. دوس باستمرار على '+k+' لحد ما اللمبة تنور، وبعدها سيبه واستنى تطفي. زر CLEAR أبطأ من الباقي.',ready,[['/SET-H','/SET-M','/PRE','/STOP','/CLR'][j]],{key:k});
+  for(let x of [0,1])add('DIP inputs · '+x,'حاكي مفاتيح B4 مؤقتًا من مداخل raw. المخارج معكوسة بالنسبة للمداخل.',{...ready,...Object.fromEntries(sw.map(k=>['raw.'+k,x]))},sw);
+  for(let x of [0,1])add('FALL · '+x,'ثبّت FALL واقرأ المخارج بعد استقرارها. ده اختبار للمستوى فقط، عرض النبضة محتاج أوسيلوسكوب.',{...ready,FALL:x},['D1','/D2']);
+ }
+ return list
+}
+
+function benchEvaluate(t){
+ const m=model([t.b]),levels={...t.inputs};
+ if(t.meter)return {};
+ for(const n of t.reset||[])m.set(n,0);
+ for(const [n,x] of Object.entries(levels))if(!t.reset?.includes(n))m.set(n,x);
+ for(const n of t.reset||[])m.set(n,1);
+ if(t.clk)for(let i=0;i<t.count;i++){m.set(t.clk,0);m.set(t.clk,1)}
+ if(t.timer){m.set('/PRE',0);m.set('/PRE',1);m.set('CLK555',0)}
+ if(t.key)m.set('raw.'+t.key,0);
+ if(t.b===2){m.set('BASE.A',t.bases||0);m.set('BASE.C',t.bases||0)}
+ if(t.dip!=null)for(const n of sw)m.set('raw.'+n,1-t.dip);
+ return Object.fromEntries(t.outputs.map(n=>[n,t.ground?0:m.read(n)]))
+}
+function benchSetup(b,i=0){
+ const tests=benchSteps[b]??=benchBuild(b);
+ benchIndex=Math.min(tests.length-1,Math.max(0,i));
+ const t=tests[benchIndex],feed=byId['J'+(b===7?1:b+1)];
+ const slots={},out=benchEvaluate(t);
+ if(!t.ground&&!t.sound&&!t.meter)slots['LED+']={h:rail(b,'T+',34),how:'2 kΩ'};
+ if(!t.meter){
+  for(const k of feed.pins)slots[k.n]={h:k.h,how:k.n};
+  for(const [n,x] of Object.entries(t.inputs)){
+   const how=n==='BASE.Z'?(x?'OPEN':'GND'):t.reset?.includes(n)?'RESET':n===t.clk?'PULSE':t.timer&&n==='/PRE'?'PUSH':t.timer&&n==='CLK555'?'5 → 0':x?'1 kΩ ↑':'GND';
+   slots[n]={h:benchHole(b,n),how}
+  }
+  if(b===2)for(let n of ['BASE.A','BASE.C'])slots[n]={h:benchHole(b,n),how:t.bases?'OPEN':'GND'};
+ }
+ for(let n of t.outputs)slots[n]={h:benchHole(b,n),how:t.ground?(n==='COLON'?'GND':'330 Ω ↓'):t.meter?'Ω':t.sound?'OPEN':t.blink?'FLASH':out[n]?'OFF':'ON'};
+ benchCase={...t,slots,out,feed,tests};
+ benchPoint=t.outputs[0]
+}
+function benchSelect(b,i=0){
+ bs=[b];pairing=false;selection=null;aside.classList.remove('collapsed');
+ benchSetup(b,i);render();resize();fit(true)
+}
+const benchKey=(b,i)=>b+'.'+i;
+function benchMark(mark){
+ const t=benchCase,k=benchKey(t.b,benchIndex);
+ if(benchMarks[k]===mark)delete benchMarks[k];else benchMarks[k]=mark;
+ save('bench-v1',benchMarks);render(true)
+}
+function benchLight(d){
+ return page==='LED Test'?(benchCase.digit===d?benchCase.pattern:''):sim.light(d)
+}
+function benchPanel(){
+ const t=benchCase,{b,tests,feed,slots,outputs}=t,idx=benchIndex;
+ const status=i=>benchMarks[benchKey(b,i)],passed=tests.filter((_,i)=>status(i)==='pass').length;
+ const mark=status(idx),led=!t.ground&&!t.meter&&!t.sound;
+ const badge=n=>{
+  const {h,how}=slots[n],hot=n===benchPoint;
+  return btn('probe:'+n,n+' · '+h.id,'<span>'+n+'</span><b>'+h.r+h.c+'</b>'+(n===how?'':'<em>'+how+'</em>'),'testPin '+(hot?'on ':'')+(how==='ON'?'glow':''))
+ };
+ const inputs=Object.keys(slots).filter(n=>![V,G,'LED+'].includes(n)&&!outputs.includes(n));
+ const selected=outputs.includes(benchPoint)?benchPoint:outputs[0],point=slots[selected].h;
+ const summary=led?'لمبة القياس المتوقعة':t.meter?'نقط القياس':t.sound?'تحكم البازر':'نقط التوصيل المؤقتة';
+ const ready=passed===tests.length;
+ return '<div class="bench" dir="rtl" lang="ar">'+
+ sec(apart('<b dir="ltr">B'+b+' · '+names[b-1]+'</b>','<span class="mint" dir="ltr">'+passed+' / '+tests.length+' ✓</span>'),
+ '<progress max="'+tests.length+'" value="'+passed+'"></progress>',
+ '<div class="row" dir="ltr">'+(idx?sq('testStep:'+(idx-1),'السابق','left'):'')+
+ '<select class="grow" aria-label="حالة الاختبار" id="testPick">'+tests.map((q,i)=>'<option value="'+i+'" '+(i===idx?'selected':'')+'>'+(status(i)==='pass'?'✓ ':status(i)==='fail'?'✗ ':'')+(i+1)+'. '+q.name+'</option>').join('')+'</select>'+
+ (idx<tests.length-1?sq('testStep:'+(idx+1),'التالي','right'):'')+'</div>',
+ '<p class="warm">'+(t.meter?'الاختبار من غير كهربا.':'افصل الكهرباء وكل وصلات البوردات التانية قبل التجهيز. ركّب كل وصلات البوردة الداخلية وجسور التغذية، وجهّز المداخل قبل تشغيل 5V منظّمة.')+'</p>',
+ t.meter?'':'<div class="powerPair" dir="ltr">'+feed.id+feed.pins.map(k=>badge(k.n)).join('')+'</div>',
+ '<p class="small">الأزرق للمداخل والتغذية، والأصفر للاختبار. عدّ فتحات خطوط التغذية من الشمال من غير ما تحسب الفراغات. اضغط على اسم أي فتحة عشان تشوفها مكبّرة.</p>')+
+ (
+ inputs.length?sec('<h3>جمبرات المداخل قبل التشغيل</h3>',
+ '<p>نفّذ الجدول بالكامل. <b dir="ltr">GND</b> للأرضي، <b dir="ltr">1 kΩ ↑</b> للموجب بمقاومة منفصلة لكل مدخل، و<b>OPEN</b> من غير سلك. شيل أي جمبر مؤقت من الحالة السابقة.</p>',
+ t.reset?'<p class="warm"><b>RESET</b> و<b>PUSH</b> لكل مدخل مقاومة رفع 1 kΩ إلى ‎+5V ومفتاح للأرضي. اقفل مفاتيح RESET قبل التشغيل وافتحها بعده. PUSH يفضل مفتوح لحد الضغط.</p>':'',
+ t.clk||t.timer?'<p>استخدم مولّد نبضات رقمية 0–5V بأرضي مشترك، أو مفتاح خالي من الارتداد بمقاومة رفع 1 kΩ. ابدأ بمستوى 5V. متوصلش مصدرين على نفس المدخل.</p>':'',
+ '<div class="pinGrid" dir="ltr">'+inputs.map(badge).join('')+'</div>'):'')+
+ sec('<h3>خطوات الاختبار</h3>','<p>'+t.tip+'</p>')+
+ sec('<h3>'+summary+'</h3>',
+ led?'<div class="probePath" dir="ltr">'+btn('probe:LED+','فتحة بداية المقاومة',slots['LED+'].h.id)+' → 2 kΩ → <span>+ LED −</span> → '+btn('probe:'+selected,selected,point.r+point.c)+'</div><p>اختار خرج عشان يظهر مكانه فوق. وصّل مقاومة 2 kΩ في فتحة الموجب المحددة، وطرفها التاني بالرجل الطويلة للمبة حمرا. المس بالرجل القصيرة نقطة الخرج. <b dir="ltr">ON = LOW</b>، و<b dir="ltr">OFF = HIGH</b> أو خرج مفتوح. لو النور ضعيف اتأكد بملتيميتر. استخدم طرف قياس معزول، ومتوصّلش أي خرج مباشرة بالتغذية أو الأرضي.</p>':'',
+ '<div class="pinGrid" dir="ltr">'+outputs.map(badge).join('')+'</div>',
+ '<p class="small">دي النتيجة المتوقعة للمقارنة. سجّل اللي شفته بنفسك بعد القياس.</p>')+
+ sec('<h3>هل النتيجة الفعلية مطابقة؟</h3>',
+ row(btn('testMark:pass','مطابق','✓ مطابق','grow '+(mark==='pass'?'primary':'')),btn('testMark:fail','راجع التوصيل','✕ محتاج مراجعة','grow '+(mark==='fail'?'retry':''))),
+ mark==='fail'?'<p class="warm">افصل التغذية وراجع اتجاه القطعة، الأرضي المشترك، جسور خطوط التغذية والمداخل المؤقتة. اختبر اللمبة بمقاومتها بين الموجب والأرضي.</p>':'',
+ ready?'<p class="mint">سجلت نجاح كل الحالات. افصل الكهرباء وشيل جمبرات الاختبار واللمبة قبل ربط البوردات. الاختبارات دي متغطيش التوقيت بين البوردات.</p>':'',
+ (idx<tests.length-1?btn('testStep:'+(idx+1),'التالي','الاختبار التالي','primary'):!ready?btn('testStep:'+tests.findIndex((_,i)=>status(i)!=='pass'),'مراجعة','راجع أول اختبار غير مكتمل'):b<7?btn('board:'+(b+1),'البوردة التالية','اختبر B'+(b+1),'primary'):''),
+ '<small>النتائج بتتحفظ على المتصفح ده. اضغط على نفس النتيجة لإلغاء تسجيلها.</small>')+'</div>'
+}
+function benchDraw(){
+ const t=benchCase,n=benchPoint,{h,how}=t.slots[n],x=h.x,y=h.y;
+ const col='#53f3d2',dark='#082832',size=Math.max(.58,7/zoom);
+ for(let [key,slot] of Object.entries(t.slots)){
+  if(key===n)continue;
+  let p=slot.h;
+  circle(p.x,p.y,.31,'#111b2b',t.outputs.includes(key)?'#ffc64e':'#45afff',.12)
+ }
+ circle(x,y,size+.13,null,dark,.22);circle(x,y,size,null,col,.16);
+ const title=(n==='LED+'?'2 kΩ':n)+' · '+h.id+(n==='LED+'?'':' · '+how),fs=Math.max(.6,12/zoom),w=(title.length*.63+1.1)*fs;
+ const px=Math.max((5-ox)/zoom+w/2,Math.min((vw-5-ox)/zoom-w/2,x)),py=y+(y<10?1:-1)*(size+fs*1.65);
+ line([[x,y+(y<10?size:-size)],[px,py]],dark,.16);
+ rect(px-w/2,py-fs*.84,w,fs*1.68,.25,dark,col,.07);
+ txt(title,px,py,fs,col,700)
+}
+function benchDock(){
+ const dock=$('benchDock');
+ dock.hidden=page!=='LED Test'||!!selection;
+ if(dock.hidden)return;
+ const t=benchCase;
+ dock.innerHTML='<div class="testCaption"><strong>B'+t.b+'</strong> '+t.name+' <span>· المتوقع</span></div><div class="testLamps">'+t.outputs.map(n=>{
+  const {h,how}=t.slots[n];
+  const label=n.replace(/^.*\.seg\./,'');
+  return btn('probe:'+n,n+' · '+h.id,'<i class="'+how.split(' ')[0]+'"></i><b>'+label+'</b><small>'+how+'</small>',benchPoint===n?'on':'')
+ }).join('')+'</div>'
+}
+
 function toolbar(){
+ document.body.classList.toggle('testing',page==='LED Test');benchDock();
  $('hint').innerHTML=pairing?'Choose two boards':icon('hand',15)+' Drag to pan';
  document.body.classList.toggle('day',day);
  $('views').innerHTML=btn('view:0','Breadboard',icon('board')+'Breadboard',schem?'':'on')+btn('view:1','Schematic',icon('scheme')+'Schematic',schem?'on':'');
@@ -1034,9 +1277,9 @@ function toolbar(){
 function render(keep=false){
  let pos=keep?$('panel').scrollTop:0;
  toolbar();
- let title=selection?(selection.search?'Find a connection':selection.p?'Component':'Net inspector'):{Explore:'Board navigator',Build:'Build mode',Parts:'Parts & wiring',Checks:'Verification',Simulate:'Simulation',Guide:'Build guide'}[page];
+ let title=selection?(selection.search?'Find a connection':selection.p?'Component':'Net inspector'):{Explore:'Board navigator',Build:'Build mode','LED Test':'LED Test · اختبار البوردة',Parts:'Parts & wiring',Checks:'Verification',Simulate:'Simulation',Guide:'Build guide'}[page];
  $('phead').innerHTML=apart('<h2>'+title+'</h2>',row(selection?sq('clear','Back','close'):page==='Explore'?chip('GL-12'):'',sq('collapse','Toggle panel',aside.classList.contains('collapsed')?'up':'down','mobile')));
- $('panel').innerHTML=selection?(selection.search?sec('<input type="text" id="query" placeholder="Net, part, or B3-f27" autocomplete="off">','<div class="pinlist" id="matches"></div>'):selection.p?partInfo(selection.p):netInfo(selection.n,selection.wire)):({Explore:overview,Build:buildContent,Simulate:simContent,Parts:partsContent,Guide:guide,Checks:checkContent}[page])();
+ $('panel').innerHTML=selection?(selection.search?sec('<input type="text" id="query" placeholder="Net, part, or B3-f27" autocomplete="off">','<div class="pinlist" id="matches"></div>'):selection.p?partInfo(selection.p):netInfo(selection.n,selection.wire)):({Explore:overview,Build:buildContent,'LED Test':benchPanel,Simulate:simContent,Parts:partsContent,Guide:guide,Checks:checkContent}[page])();
  $('panel').scrollTop=pos;
  if($('query')){search();$('query').focus()}
  schedule()
@@ -1050,6 +1293,7 @@ function runChecks(){
  setTimeout(async()=>{await functional();working=false;testsDone=true;if(page==='Checks'&&!selection)render()},40)
 }
 function setBoards(arr){
+ if(page==='LED Test'){benchSelect(arr[0]||1);return}
  let was=bs.length;bs=arr.sort((a,b)=>a-b);selection=null;
  if(page==='Simulate'){running=false;phase=0;clocks.clear();sim=model(bs);if(!bs.length)sim.toggle('RUN',1)}
  if(page==='Build')showStep=false;
@@ -1070,6 +1314,7 @@ function changePage(n){
   if(n===page&&n==='Simulate'){selection=null;render();return}
  if(page==='Simulate'&&bs.length){sim=model();sim.set('CLK555',0);sim.toggle('FORMAT',1);sim.seed(37476);sim.toggle('RUN',1)}
  page=n;running=false;selection=null;clocks.clear();aside.classList.remove('collapsed');
+ if(n==='LED Test'){const b=bs[0]||1;benchSelect(b,benchCase?.b===b?benchIndex:0);return}
  if(n==='Build'){goStep(buildIndex);return}
  if(n==='Simulate'&&bs.length)sim=model(bs);
  if(n==='Checks'&&!testsDone)runChecks();render()
@@ -1102,6 +1347,9 @@ document.addEventListener('click',e=>{
  let [a,z]=action.split(':'),i=+z;
  if(page==='Simulate'&&['run','tick','key','fixture'].includes(a))enableBuzzer();
  switch(a){
+ case 'probe':if(page==='LED Test'&&benchCase.slots[z]){benchPoint=z;target(benchCase.slots[z].h);render(true)}break;
+ case 'testStep':benchSelect(bs[0],i);break;
+ case 'testMark':benchMark(z);break;
  case 'theme':day=!day;save('day',day);toolbar();schedule();break;
  case 'view':schem=!!i;toolbar();stage.animate([{opacity:.32},{opacity:1}],{duration:220});schedule();break;
  case 'page':changePage(z);break;
@@ -1152,6 +1400,7 @@ document.addEventListener('click',e=>{
 function locate(h){if(!visible().includes(h.b)){if(page==='Simulate')return;bs=[];toolbar()}target(h)}
 document.addEventListener('change',e=>{
  let el=e.target;if(el.dataset.layer){layer[el.dataset.layer]=el.checked;schedule()}
+ if(el.id==='testPick'){benchSelect(bs[0],+el.value);return}
  if(el.id==='speed')speed=+el.value;
  if(el.id==='jump')goStep(+el.value);if(el.id==='plan')setPlan(el.value)
 });
@@ -1163,6 +1412,11 @@ function pick(px,py){
  else if(x>=a.x&&x<=a.x+a.wid&&y>=a.y&&y<=a.y+a.hei)return a
  }}
 function tap(x,y){
+ if(page==='LED Test'){
+  const found=Object.entries(benchCase.slots).find(([n,{h}])=>Math.hypot(ox+h.x*zoom-x,oy+h.y*zoom-y)<Math.max(6,zoom*.48));
+  if(found){benchPoint=found[0];target(found[1].h);render(true)}
+  return
+ }
  let a=pick(x,y);
  if(!a){selection=null;render();return}
  if(a.p?.ctl&&page==='Simulate'&&a.p.kind!=='pot'){if(a.p.kind==='dip'){selection=null;document.querySelector('[data-act="sw:'+a.p.value+'"]')?.click();return}}if(a.p?.ctl&&page==='Simulate'&&a.p.kind!=='pot'){selection=null;render();document.querySelector('[data-act="'+(a.p.kind==='key'?'key':'sw')+':'+a.p.value+'"]')?.click();return}

@@ -66,6 +66,35 @@ body.testing #panel{scrollbar-gutter:stable}
 @media(min-width:871px) and (max-height:680px){.testLamps button{display:grid}.testLamps small{display:none}}
 .probePath button{min-height:30px;font:600 12px Consolas,monospace;padding:3px 6px;color:var(--accent);border:1px solid var(--line)}
 @media(max-width:360px){.probePath{font-size:11px}}
+
+.rigTools,.rigHead{display:flex;gap:6px;align-items:center;justify-content:space-between}
+.rigTools button{flex:1}
+.rigHead{margin:0 0 6px;text-align:left;font:12px Consolas,monospace}
+.rigHead strong{margin-right:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rigHead button{font-size:12px;min-height:26px;padding:3px 8px}
+.rigFocus{color:var(--accent);font:12px/1.4 Consolas,monospace;margin-bottom:6px}
+.rigRows{display:grid;gap:5px}
+.rigRow{display:grid;grid-template-columns:auto 1fr auto;text-align:left;font:12px Consolas,monospace;gap:8px;padding:8px}
+.rigRow b{color:var(--accent);font-size:11px}
+.rigRow code{font-size:11.5px;line-height:1.6}
+.rigLed b{color:var(--warm)}
+.rigRow.on{border-color:var(--accent)}
+#benchDock{min-width:min(290px,93%);bottom:69px;max-width:calc(100% - 16px);padding:8px 10px}
+#benchDock .testLamps{min-width:0;display:grid;grid-auto-columns:minmax(0,1fr);grid-auto-flow:column}
+#benchDock .testLamps button{display:grid;min-width:0;gap:2px;padding:5px 7px}
+#benchDock .testLamps small{display:block;font:10px Consolas,monospace}
+#benchDock .testLamps i{width:11px;height:11px}
+#benchDock .testLamps i.FLASH{animation:rigblink 1.4s infinite steps(1)}
+@keyframes rigblink{50%{background:#502f36;box-shadow:none;border-color:#9b7373}}
+@media(max-width:870px),(max-height:690px){
+ #benchDock{bottom:48px;padding:4px 6px}
+ #benchDock .testLamps button{font-size:10px;padding:2px;min-width:0}
+ #benchDock .testLamps small{font-size:9px}
+ .rigHead{margin:0;font-size:11px}.rigFocus{font-size:10px;margin:1px}
+}
+@media(max-width:580px){#benchDock{width:calc(100% - 14px)}#benchDock .testLamps small{display:none}}
+@media(max-width:870px) and (max-height:720px){#benchDock{display:block;bottom:45px}.testLamps,.rigFocus,#benchDock .testLamps{display:none}}
+#benchDock[hidden]{display:none}
 </style></head>
 <body><div id="app"></div><script>
 "use strict";
@@ -625,8 +654,8 @@ function resize(){
 }
 function fit(all=true,b=null){
  let h=b?H:sceneH(),a=(vw-24)/75;
- const space=page==='LED Test'&&vh>275?(mini()?55:90):0;
- zoom=Math.max(1,all?Math.min(a,(vh-128-space)/h):a);
+ const rig=page==='LED Test',space=rig?Math.max(0,$('benchDock').offsetHeight+(mini()?-14:20)):0;
+ zoom=Math.max(1,all?Math.min(a,Math.max(54,vh-(mini()?104:128)-space)/(rig?28:h)):a);
  ox=(vw-W*zoom)/2;oy=all?(vh-h*zoom-space)/2+4-(b?yb(b)*zoom:0):mini()?65:80;
  schedule()
 }
@@ -789,7 +818,7 @@ if(p.kind==='key'||p.kind==='switch'||p.kind==='pot'){
  }
  if(p.dot){
  x=a.x;my=(y+v)/2;mx=x;
- let on=page==='LED Test'?benchCase.outputs.includes('COLON'):!sim.read('COLON');
+ let on=page==='LED Test'?rigOn&&benchCase.outputs.includes('COLON'):!sim.read('COLON');
  if(!schem){line([[x,y],[x,v]],'#9aa1a8',.1)}
  if(schem){
  line([[x,y],[x,v]],'#8199ae',.09);circle(x,my,.55,on?'#e65a4d':'#35465b');
@@ -863,7 +892,7 @@ function draw(){
  if(!vis.some(b=>inc(b)&&w.path.some(h=>h.b===b)))continue;
  if(hi){important.push(w);continue}
  if(build)continue;
- c.globalAlpha=muted?.09:schem?.74:1;routeDraw(w,false)
+ c.globalAlpha=page==='LED Test'?(rigFocus?.24:.65):muted?.09:schem?.74:1;routeDraw(w,false)
  }
  c.globalAlpha=1;
  if(page==='Build'&&plan.startsWith('B')){const pb=+plan.slice(1);for(const w of D.wires)if(crossW(w))for(const h of [w.a,w.z])if(h.b===pb&&vis.includes(pb)){const x=h.x,y=h.y+yb(h.b);c.setLineDash([.12,.1]);circle(x,y,.3,null,palette[w.group]||'#999',.07);c.setLineDash([])}}
@@ -1110,7 +1139,7 @@ function benchBuild(b){
  if(b===2){
   for(let [i,d] of digits.entries())for(let num of i?[0,1,2,5,8]:[0,1,2,3]){
    const p=i<2?'D'+d:d;
-   add('U'+(i+1)+' · '+d+' = '+num,'اختبر مخارج الحروف بلمبة واحدة بالتتابع. المفروض تنور عند <bdi dir="ltr">'+patterns[num].split('').join(', ')+'</bdi> فقط. سيب مقاومات BI مكانها.',bits(p,num,i?4:2),[...abc].map(l=>segNet(d,l)))
+   add('U'+(i+1)+' · '+d+' = '+num,'راقب اللمبات السبعة على مخارج الحروف. المفروض تنور عند <bdi dir="ltr">'+patterns[num].split('').join(', ')+'</bdi> فقط. سيب مقاومات BI مكانها.',bits(p,num,i?4:2),[...abc].map(l=>segNet(d,l)))
   }
   for(const x of [0,1])add('Q1 + Q2 · '+(x?'ON':'OFF'),'الترانزستورين ليهم مقاومات على البوردة. '+(x?'سيب القاعدتين من غير جامبر خارجي.':'وصّل القاعدتين بالأرضي فقط.'),{},['AP.MAIN','AP.C'],{bases:x});
  }
@@ -1128,7 +1157,7 @@ function benchBuild(b){
    add('12 h · '+h+' → '+(h%12||12)+(h<12?' AM':' PM'),'حاكي الساعة '+h+' بنظام 24 ساعة. الخرج Tens12 للعشرات، وDHU للآحاد، وAM يساوي 1 قبل الظهر. U10 هنا إشارة من B6.',{...bits('HT',Math.floor(h/10),2),...bits('HU',u),EN12:1,U10:+((u&3)===3)},['Tens12','DHU3','DHU2','DHU1','DHU0','AM'])
   }
   add('24 h · 19','اقفل التحويل. المفروض آحاد الساعات تعدّي زي ما هي، وتقرأ 1001.',{HT0:1,HU3:1,HU0:1},['DHU3','DHU2','DHU1','DHU0']);
-  for(let x of [0,1])add('DIP 1–3 · '+(x?'ON':'OFF'),'حرّك أول 3 مفاتيح على '+(x?'ON':'OFF')+' واختبر مخارجهم. سيب المفتاح الرابع OFF.',{},sw.map(k=>'raw.'+k),{dip:x});
+  for(let x of [0,1])add('DIP 1–3 · '+(x?'ON':'OFF'),'حرّك أول 3 مفاتيح على '+(x?'ON':'OFF')+' وراقب لمبة كل خرج. سيب المفتاح الرابع OFF.',{},sw.map(k=>'raw.'+k),{dip:x});
   add('DIP 4 · S9','افصل التغذية وفرّغ المكثفات. اختبر الاستمرارية بالملتيميتر بين النقطتين. مع ON فيه اتصال، ومع OFF مفيش اتصال مستمر. متوصلش لمبة أو تغذية على TIME.',{},['TIME','SLOW'],{meter:true})
  }
  if(b===5){
@@ -1147,7 +1176,7 @@ function benchBuild(b){
  }
  if(b===7){
   const ready={EDIT:1,ALLOW:1,FALL:0,'raw.TIMER':1,'raw.FORMAT':1,'raw.RUN':1};
-  add('U33 · NE555','اضبط RV1 قرب أكبر مقاومة. راقب COLON بعد استقرار التغذية. المفروض اللمبة تومض حوالي 7 مرات في الثانية عند 100 kΩ لأن مكثف B4 مفصول.',ready,['COLON'],{blink:true});
+  add('U33 · NE555','اضبط RV1 قرب أكبر مقاومة. راقب COLON بعد استقرار التغذية. المفروض اللمبة تومض حوالي 7 مرات في الثانية عند 100 kΩ لأن مكثف B4 مفصول. الوميض في المعاينة أبطأ للتوضيح.',ready,['COLON'],{blink:true});
   for(const [j,k] of keys.entries())add('S'+(j+1)+' · '+k,'استنى 3 ثواني بعد التشغيل. دوس باستمرار على '+k+' لحد ما اللمبة تنور، وبعدها سيبه واستنى تطفي. زر CLEAR أبطأ من الباقي.',ready,[['/SET-H','/SET-M','/PRE','/STOP','/CLR'][j]],{key:k});
   for(let x of [0,1])add('DIP inputs · '+x,'حاكي مفاتيح B4 مؤقتًا من مداخل raw. المخارج معكوسة بالنسبة للمداخل.',{...ready,...Object.fromEntries(sw.map(k=>['raw.'+k,x]))},sw);
   for(let x of [0,1])add('FALL · '+x,'ثبّت FALL واقرأ المخارج بعد استقرارها. ده اختبار للمستوى فقط، عرض النبضة محتاج أوسيلوسكوب.',{...ready,FALL:x},['D1','/D2']);
@@ -1168,12 +1197,177 @@ function benchEvaluate(t){
  if(t.dip!=null)for(const n of sw)m.set('raw.'+n,1-t.dip);
  return Object.fromEntries(t.outputs.map(n=>[n,t.ground?0:m.read(n)]))
 }
+
+// Test hardware is computed separately. A disconnected inter-board lead frees its
+// endpoints, but a component or a local jumper always keeps its own holes.
+let rigFocus=null,rigOn=true,rigFlash=true,rigLast=0;
+const rigBoards={};
+function rigSpace(b){
+ if(rigBoards[b])return rigBoards[b];
+ const covered=new Set(),freeStrips=new Set();
+ for(const w of D.wires)if(!crossW(w)&&w.a.b===b){
+  for(let i=1;i<w.path.length;i++){
+   const a=w.path[i-1],z=w.path[i];
+   for(let x=Math.ceil(Math.min(a.x,z.x));x<=Math.max(a.x,z.x);x++)
+   for(let y=Math.ceil(Math.min(a.y,z.y));y<=Math.max(a.y,z.y);y++)covered.add(x+','+y)
+  }
+ }
+ const clear=h=>!h.pin&&!h.block&&(!h.wire||crossW(h.wire));
+ const open=h=>clear(h)&&!covered.has(h.x+','+h.y);
+ for(const h of boardHoles[b])if(!h.rail&&D.strips[h.s].holes.every(clear))freeStrips.add(h.s);
+ const banks=[];
+ for(let top of [true,false]){
+  const rows=top?'abcde':'jihgf';
+  for(let j=1;j<64;j++){
+   const h=(k,col)=>hole(b,rows[k],col);
+   if(!freeStrips.has(h(0,j).s)||!freeStrips.has(h(0,j+1).s))continue;
+   for(const row of [2,1,3]){
+    if(!open(h(row,j))||!open(h(row,j+1)))continue;
+    const a=h(row,j),k=h(row,j+1);
+    const tail=[row+1,row-1,0,4].map(q=>h(q,j+1)).find(open);
+    const start=[0,1].filter(q=>q<row).map(q=>h(q,j)).find(open);
+    if(start&&tail){banks.push({a,k,start,tail,top});break}
+   }
+  }
+ }
+ return rigBoards[b]={banks,open,buses:boardHoles[b].filter(h=>h.rail&&open(h)&&![25,26].includes(h.c))}
+}
+const rigAddr=h=>h.r+h.c;
+const rigDistance=(a,z)=>Math.hypot(z.x-a.x,z.y-a.y);
+function rigPlan(t){
+ const {b,slots,outputs}=t,{banks,open,buses}=rigSpace(b);
+ const used=new Set(Object.values(slots).map(s=>s.h)),groups=[],leds=[],resistors=[],leads=[],points=[];
+ const label=h=>rigAddr(h);
+ const obstacles=bodies.filter(p=>p.b===b);
+ const bus=(p,sign,isR=false)=>{
+  const pool=buses.filter(h=>!used.has(h)&&h.r[1]===sign&&((p.y<10)===(h.y<10))&&(!isR||rigDistance(h,p)>=3));
+  const cost=h=>Math.abs(h.x-p.x)+(isR?resistors.reduce((s,r)=>{
+   const near=Math.abs(r.a.y-h.y)<=1&&Math.abs(r.z.y-p.y)<4;
+   const d=Math.hypot((r.a.x+r.z.x-h.x-p.x)/2,(r.a.y+r.z.y-h.y-p.y)/2);
+   return s+(near&&(r.a.x-h.x)*(r.z.x-p.x)<0?2:0)+(d<1?60:0)
+  },0):0);
+  let h=pool.sort((a,z)=>cost(a)-cost(z))[0];
+  if(!h)throw Error('No test rail hole on B'+b+' near '+p.id);
+  if(isR){
+   // Slide an axial resistor along its leads before using a more distant rail hole.
+   for(let a of pool){
+    const d=rigDistance(a,p);
+    const f=footprint({kind:'r',b,pins:[{h:a},{h:p}]});
+    f.u=1.13;f.v=.39;
+    for(const shift of [0,.3,-.3,.6,-.6,.9,-.9,1.2,-1.2,1.5,-1.5,1.8,-1.8,2.1,-2.1]){
+     if(d/2-Math.abs(shift)<1.34)continue;
+     f.x=(a.x+p.x)/2+(p.x-a.x)*shift/d;f.y=(a.y+p.y)/2+(p.y-a.y)*shift/d;
+     if(obstacles.every(o=>separated(f,o))){
+      obstacles.push(f);used.add(a);return {hole:a,offset:shift,geom:f}
+     }
+    }
+   }
+   throw Error('Test resistor clearance at '+p.id)
+  }
+  used.add(h);return h
+ };
+ const make=(n,desc)=>{let g={n,desc,parts:[],hs:[]};groups.push(g);return g};
+ function item(g,list,kind,a,z,attrs={}){
+  let part={n:g.n,kind,a,z,...attrs};list.push(part);g.parts.push(part);g.hs.push(a,z);return part
+ }
+ function resistor(g,h,value,sign='+'){
+  const {hole:a,offset,geom}=bus(h,sign,true);geom.id=g.n;
+  return item(g,resistors,'R',a,h,{value,offset,geom})
+ }
+ function link(g,a,z,kind='wire'){
+  return item(g,leads,kind,a,z)
+ }
+ const isLed=!t.ground&&!t.meter&&!t.sound;
+ if(isLed){
+  // Allocate complete pairs of unused five-hole strips first, one pair per LED.
+  const taken=new Set(),selected={};
+  const cost=(p,q)=>Math.abs(p.x-q.tail.x)**1.5+((p.y<10)===q.top?0:50)+(q.k.c===64?110:0);
+  for(const n of outputs.slice().sort((a,z)=>slots[a].h.x-slots[z].h.x)){
+   const p=slots[n].h;
+   const q=banks.filter(k=>!taken.has(k.a.s)&&!taken.has(k.k.s)).sort((a,z)=>cost(p,a)-cost(p,z))[0];
+   if(!q)throw Error('No empty strips for '+n);
+   taken.add(q.a.s);taken.add(q.k.s);selected[n]=q
+  }
+  // Shorten runs without changing the chosen test strips.
+  for(let n of outputs)for(let m of outputs){
+   const a=slots[n].h,z=slots[m].h,p=selected[n],q=selected[m];
+   if(cost(a,p)+cost(z,q)>cost(a,q)+cost(z,p)){selected[n]=q;selected[m]=p}
+  }
+  for(let {a,k} of Object.values(selected))obstacles.push({x:a.x+.5,y:a.y,u:.68,v:.68,axes:[[1,0],[0,1]],b});
+  outputs.forEach((n,i)=>{
+   const {a,k,start,tail}=selected[n],g=make(n,'L'+(i+1));
+   const r=resistor(g,start,2000);
+   item(g,leds,'LED',a,k,{i:i+1,on:t.out[n]===0,flash:!!t.blink});
+   link(g,tail,slots[n].h);
+   g.details='2 kΩ  '+label(r.a)+' → '+label(start)+'<br>LED  + '+label(a)+' &nbsp; − '+label(k)+'<br>Wire  '+label(tail)+' → '+label(slots[n].h)
+  })
+ }
+ // The VCC and ground feed pair is already installed as a J connector.
+ for(let n of Object.keys(slots).sort((n,m)=>slots[n].h.x-slots[m].h.x)){
+  if(n===V||n===G||isLed&&outputs.includes(n))continue;
+  let {h,how}=slots[n];const g=make(n,how);
+  const aux=()=>D.strips[h.s].holes.filter(q=>open(q)&&!used.has(q)).sort((a,z)=>rigDistance(a,h)-rigDistance(z,h))[0];
+  if(t.meter||how==='OPEN'){
+   g.hs.push(h);points.push({n,a:h,how});g.details=how+' · '+label(h);continue
+  }
+  if(how==='GND'){
+   const z=bus(h,'−');link(g,h,z,'gnd');g.details=label(h)+' → '+label(z);continue
+  }
+  if(how==='PULSE'||how==='5 → 0'){
+   const z=bus(h,'−');
+   link(g,h,z,'clock');
+   g.details='SIG → '+label(h)+' · GND → '+label(z);continue
+  }
+  let r=resistor(g,h,t.ground?330:1000,t.ground?'−':'+');
+  if(how==='1 kΩ ↑'&&rigDistance(r.a,h)>8){
+   // Try another empty hole on this same contact strip to keep leads short.
+   const choices=D.strips[h.s].holes.filter(q=>open(q)&&!used.has(q));
+   for(const q of choices){
+    obstacles.pop();used.delete(r.a);
+    const alt=bus(q,'+',true);
+    if(rigDistance(alt.hole,q)<rigDistance(r.a,h)){
+     used.delete(h);used.add(q);slots[n].h=h=q;
+     Object.assign(r,{a:alt.hole,z:q,geom:alt.geom,offset:alt.offset});g.hs=[r.a,q]
+    }else{obstacles.pop();used.delete(alt.hole);used.add(r.a);obstacles.push(r.geom)}
+   }
+  }
+  g.details=(t.ground?'330 Ω':'1 kΩ')+'  '+label(r.a)+' → '+label(h);
+  if(how==='RESET'||how==='PUSH'){
+   const a=aux();if(!a)throw Error('No contact for '+n);
+   used.add(a);const z=bus(a,'−');
+   link(g,a,z,'contact');g.details+='<br>'+how+'  '+label(a)+' ⇄ '+label(z)
+  }
+ }
+ // Each insulated lead has its own path. Long leads are arched above the DIP packages.
+ const runs=[];
+ for(let w of leads){
+  const {a,z,kind}=w;
+  const side=a.y<10?-1:1;
+  if(kind==='clock'||kind==='contact'){
+   let ex=Math.max(3,Math.min(66,(a.x+z.x)/2)),ey=side<0?-1.5:22.5;
+   const offsets=[0,...range(25).flatMap(j=>[j+1,-j-1])];
+   ex+=offsets.find(d=>ex+d>=2&&ex+d<=67&&leads.every(k=>!k.external||k.external.y!==ey||Math.abs(k.external.x-ex-d)>4.2))||0;
+   w.external={x:ex,y:ey};w.paths=[[[a.x,a.y],[a.x-.32,a.y+.45*side],[ex-.8,ey]],[[z.x,z.y],[ex+.8,ey]]];continue
+  }
+  if(kind==='gnd'){
+   w.paths=[[[a.x,a.y],[a.x,a.y+side*.58],[z.x,z.y-side*.55],[z.x,z.y]]];continue
+  }
+  const left=Math.min(a.x,z.x),right=Math.max(a.x,z.x);
+  let lane=0;while(runs.some(r=>r.side===side&&r.lane===lane&&r.right>=left&&r.left<=right))lane++;
+  runs.push({side,left,right,lane});
+  const y=side<0?4.42-lane*.39:16.58+lane*.39;
+  const sign=Math.sign(z.x-a.x)||1;
+  w.paths=[[[a.x,a.y],[a.x+sign*.47,a.y+side*.42],[a.x+sign*.47,y],[z.x-sign*.48,y],[z.x-sign*.48,z.y+side*.44],[z.x,z.y]]]
+ }
+ return {groups,leds,resistors,leads,points}
+}
+
 function benchSetup(b,i=0){
  const tests=benchSteps[b]??=benchBuild(b);
  benchIndex=Math.min(tests.length-1,Math.max(0,i));
  const t=tests[benchIndex],feed=byId['J'+(b===7?1:b+1)];
  const slots={},out=benchEvaluate(t);
- if(!t.ground&&!t.sound&&!t.meter)slots['LED+']={h:rail(b,'T+',34),how:'2 kΩ'};
+
  if(!t.meter){
   for(const k of feed.pins)slots[k.n]={h:k.h,how:k.n};
   for(const [n,x] of Object.entries(t.inputs)){
@@ -1184,7 +1378,7 @@ function benchSetup(b,i=0){
  }
  for(let n of t.outputs)slots[n]={h:benchHole(b,n),how:t.ground?(n==='COLON'?'GND':'330 Ω ↓'):t.meter?'Ω':t.sound?'OPEN':t.blink?'FLASH':out[n]?'OFF':'ON'};
  benchCase={...t,slots,out,feed,tests};
- benchPoint=t.outputs[0]
+ benchCase.rig=rigPlan(benchCase);rigFocus=benchPoint=null;rigOn=rigFlash=true
 }
 function benchSelect(b,i=0){
  bs=[b];pairing=false;selection=null;aside.classList.remove('collapsed');
@@ -1197,7 +1391,7 @@ function benchMark(mark){
  save('bench-v1',benchMarks);render(true)
 }
 function benchLight(d){
- return page==='LED Test'?(benchCase.digit===d?benchCase.pattern:''):sim.light(d)
+ return page==='LED Test'?(rigOn&&benchCase.digit===d?benchCase.pattern:''):sim.light(d)
 }
 function benchPanel(){
  const t=benchCase,{b,tests,feed,slots,outputs}=t,idx=benchIndex;
@@ -1208,8 +1402,8 @@ function benchPanel(){
   return btn('probe:'+n,n+' · '+h.id,'<span>'+n+'</span><b>'+h.r+h.c+'</b>'+(n===how?'':'<em>'+how+'</em>'),'testPin '+(hot?'on ':'')+(how==='ON'?'glow':''))
  };
  const inputs=Object.keys(slots).filter(n=>![V,G,'LED+'].includes(n)&&!outputs.includes(n));
- const selected=outputs.includes(benchPoint)?benchPoint:outputs[0],point=slots[selected].h;
- const summary=led?'لمبة القياس المتوقعة':t.meter?'نقط القياس':t.sound?'تحكم البازر':'نقط التوصيل المؤقتة';
+ const outputRows=t.rig.groups.filter(g=>outputs.includes(g.n));
+ const summary=led?'توصيل لمبات الاختبار':t.meter?'نقط القياس':t.sound?'تحكم البازر':'نقط التوصيل المؤقتة';
  const ready=passed===tests.length;
  return '<div class="bench" dir="rtl" lang="ar">'+
  sec(apart('<b dir="ltr">B'+b+' · '+names[b-1]+'</b>','<span class="mint" dir="ltr">'+passed+' / '+tests.length+' ✓</span>'),
@@ -1219,49 +1413,194 @@ function benchPanel(){
  (idx<tests.length-1?sq('testStep:'+(idx+1),'التالي','right'):'')+'</div>',
  '<p class="warm">'+(t.meter?'الاختبار من غير كهربا.':'افصل الكهرباء وكل وصلات البوردات التانية قبل التجهيز. ركّب كل وصلات البوردة الداخلية وجسور التغذية، وجهّز المداخل قبل تشغيل 5V منظّمة.')+'</p>',
  t.meter?'':'<div class="powerPair" dir="ltr">'+feed.id+feed.pins.map(k=>badge(k.n)).join('')+'</div>',
- '<p class="small">الأزرق للمداخل والتغذية، والأصفر للاختبار. عدّ فتحات خطوط التغذية من الشمال من غير ما تحسب الفراغات. اضغط على اسم أي فتحة عشان تشوفها مكبّرة.</p>')+
- (
+ rigTools(t),'<p class="small">عدّ فتحات خطوط التغذية من الشمال من غير الفراغات. السلك الكحلي للأرضي. أسلاك الاختبار المعزولة بتعدّي فوق القطع، التقاطع من غير فتحة مش وصلة. اعزل أرجل المقاومات الطويلة عشان متلمسش بعض.</p>')+
+  (
  inputs.length?sec('<h3>جمبرات المداخل قبل التشغيل</h3>',
- '<p>نفّذ الجدول بالكامل. <b dir="ltr">GND</b> للأرضي، <b dir="ltr">1 kΩ ↑</b> للموجب بمقاومة منفصلة لكل مدخل، و<b>OPEN</b> من غير سلك. شيل أي جمبر مؤقت من الحالة السابقة.</p>',
- t.reset?'<p class="warm"><b>RESET</b> و<b>PUSH</b> لكل مدخل مقاومة رفع 1 kΩ إلى ‎+5V ومفتاح للأرضي. اقفل مفاتيح RESET قبل التشغيل وافتحها بعده. PUSH يفضل مفتوح لحد الضغط.</p>':'',
- t.clk||t.timer?'<p>استخدم مولّد نبضات رقمية 0–5V بأرضي مشترك، أو مفتاح خالي من الارتداد بمقاومة رفع 1 kΩ. ابدأ بمستوى 5V. متوصلش مصدرين على نفس المدخل.</p>':'',
- '<div class="pinGrid" dir="ltr">'+inputs.map(badge).join('')+'</div>'):'')+
+ '<p>نفّذ الجدول بالكامل. <b dir="ltr">GND</b> للأرضي، <b dir="ltr">1 kΩ ↑</b> للموجب بمقاومة منفصلة لكل مدخل، و<b>OPEN</b> من غير سلك. شيل توصيلات الاختبار القديمة قبل تغيير الحالة.</p>',
+ t.reset?'<p class="warm"><b>RESET</b> و<b>PUSH</b> لكل مدخل مقاومة رفع 1 kΩ إلى ‎+5V ومفتاح خارجي للأرضي باللون البنفسجي. اقفل مفاتيح RESET قبل التشغيل وافتحها بعده. PUSH يفضل مفتوح لحد الضغط.</p>':'',
+ t.clk||t.timer?'<p>استخدم مولّد نبضات رقمية 0–5V بأرضي مشترك. وصل SIG على السلك السماوي وGND على الكحلي. المفتاح البنفسجي خارجي بين السلكين المرسومين. ابدأ بمستوى 5V. متوصلش مصدرين على نفس المدخل.</p>':'',
+ '<div class="rigRows" dir="ltr">'+t.rig.groups.filter(g=>inputs.includes(g.n)).map(rigRow).join('')+'</div>'):'')+
  sec('<h3>خطوات الاختبار</h3>','<p>'+t.tip+'</p>')+
  sec('<h3>'+summary+'</h3>',
- led?'<div class="probePath" dir="ltr">'+btn('probe:LED+','فتحة بداية المقاومة',slots['LED+'].h.id)+' → 2 kΩ → <span>+ LED −</span> → '+btn('probe:'+selected,selected,point.r+point.c)+'</div><p>اختار خرج عشان يظهر مكانه فوق. وصّل مقاومة 2 kΩ في فتحة الموجب المحددة، وطرفها التاني بالرجل الطويلة للمبة حمرا. المس بالرجل القصيرة نقطة الخرج. <b dir="ltr">ON = LOW</b>، و<b dir="ltr">OFF = HIGH</b> أو خرج مفتوح. لو النور ضعيف اتأكد بملتيميتر. استخدم طرف قياس معزول، ومتوصّلش أي خرج مباشرة بالتغذية أو الأرضي.</p>':'',
- '<div class="pinGrid" dir="ltr">'+outputs.map(badge).join('')+'</div>',
- '<p class="small">دي النتيجة المتوقعة للمقارنة. سجّل اللي شفته بنفسك بعد القياس.</p>')+
+ led?'<p>لكل لمبة عمودين فاضيين جنب بعض. ركّب الرجل الطويلة (+) ناحية المقاومة، والقصيرة (−) ناحية السلك الأصفر. كل مقاومة من الموجب للعمود الأول. السلك من العمود التاني للخرج. <b dir="ltr">ON = LOW</b> و<b dir="ltr">OFF = HIGH</b> أو خرج مفتوح. متوصلش الخرج مباشرة بالأرضي أو الموجب.</p>':'',
+ '<div class="rigRows" dir="ltr">'+outputRows.map(rigRow).join('')+'</div>',
+  '<p class="small">دي النتيجة المتوقعة للمقارنة. سجّل اللي شفته بنفسك بعد القياس.</p>')+
  sec('<h3>هل النتيجة الفعلية مطابقة؟</h3>',
  row(btn('testMark:pass','مطابق','✓ مطابق','grow '+(mark==='pass'?'primary':'')),btn('testMark:fail','راجع التوصيل','✕ محتاج مراجعة','grow '+(mark==='fail'?'retry':''))),
  mark==='fail'?'<p class="warm">افصل التغذية وراجع اتجاه القطعة، الأرضي المشترك، جسور خطوط التغذية والمداخل المؤقتة. اختبر اللمبة بمقاومتها بين الموجب والأرضي.</p>':'',
- ready?'<p class="mint">سجلت نجاح كل الحالات. افصل الكهرباء وشيل جمبرات الاختبار واللمبة قبل ربط البوردات. الاختبارات دي متغطيش التوقيت بين البوردات.</p>':'',
+ ready?'<p class="mint">سجلت نجاح كل الحالات. افصل الكهرباء وشيل أسلاك الاختبار والمقاومات واللمبات المؤقتة قبل ربط البوردات. الاختبارات دي متغطيش التوقيت بين البوردات.</p>':'',
  (idx<tests.length-1?btn('testStep:'+(idx+1),'التالي','الاختبار التالي','primary'):!ready?btn('testStep:'+tests.findIndex((_,i)=>status(i)!=='pass'),'مراجعة','راجع أول اختبار غير مكتمل'):b<7?btn('board:'+(b+1),'البوردة التالية','اختبر B'+(b+1),'primary'):''),
  '<small>النتائج بتتحفظ على المتصفح ده. اضغط على نفس النتيجة لإلغاء تسجيلها.</small>')+'</div>'
 }
-function benchDraw(){
- const t=benchCase,n=benchPoint,{h,how}=t.slots[n],x=h.x,y=h.y;
- const col='#53f3d2',dark='#082832',size=Math.max(.58,7/zoom);
- for(let [key,slot] of Object.entries(t.slots)){
-  if(key===n)continue;
-  let p=slot.h;
-  circle(p.x,p.y,.31,'#111b2b',t.outputs.includes(key)?'#ffc64e':'#45afff',.12)
+
+function rigActive(l){return rigOn&&(l.flash?rigFlash:l.on)}
+function rigResistor(r){
+ const {a,z,value}=r,dx=z.x-a.x,dy=z.y-a.y,d=Math.hypot(dx,dy);
+ c.save();c.translate(a.x,a.y);c.rotate(Math.atan2(dy,dx));
+ line([[0,0],[d,0]],'#263141',.21);line([[0,0],[d,0]],'#cad7e5',.098);
+ c.translate(d/2+r.offset,0);
+ rect(-1.13,-.365,2.26,.83,.27,'#111c3244');
+ rect(-1.12,-.38,2.24,.76,.25,grad(-.38,.76,'#c08751','#f6d4a1','#f4d09f','#af7448'),'#74492e',.065);
+ const bands=value===330?['#ff6700','#ff6700','#6f351c']: [value===2000?'#ce211d':'#713220','#161414','#ce211d'];
+ [...bands,'#ac8222'].forEach((col,j)=>rect([-.84,-.45,-.06,.57][j],-.36,.18,.72,.025,col));
+ line([[-.98,-.2],[.96,-.2]],'#ffffff69',.075);
+ c.restore()
+}
+function rigBulb(l){
+ const x=l.a.x+.5,y=l.a.y,on=rigActive(l),focus=l.n===rigFocus;
+ c.save();c.translate(x,y);
+ if(on){
+  const glow=c.createRadialGradient(0,0,.25,0,0,1.75);
+  glow.addColorStop(0,'#ff3300f5');glow.addColorStop(.48,'#ff360076');glow.addColorStop(1,'#ff5d0000');
+  circle(0,0,1.75,glow)
  }
- circle(x,y,size+.13,null,dark,.22);circle(x,y,size,null,col,.16);
- const title=(n==='LED+'?'2 kΩ':n)+' · '+h.id+(n==='LED+'?'':' · '+how),fs=Math.max(.6,12/zoom),w=(title.length*.63+1.1)*fs;
- const px=Math.max((5-ox)/zoom+w/2,Math.min((vw-5-ox)/zoom-w/2,x)),py=y+(y<10?1:-1)*(size+fs*1.65);
- line([[x,y+(y<10?size:-size)],[px,py]],dark,.16);
- rect(px-w/2,py-fs*.84,w,fs*1.68,.25,dark,col,.07);
- txt(title,px,py,fs,col,700)
+ circle(.08,.13,.78,'#10141a66');
+ circle(0,0,.76,on?'#ff3214':'#601524',focus?'#00ffdb':'#351321',focus?.13:.07);
+ const glass=c.createRadialGradient(-.18,-.22,.05,0,0,.68);
+ (on?['#fff9c8','#ffbf65','#ff3c11','#db1514']:['#c86b68','#922c33','#642031','#430e1e']).forEach((v,i)=>glass.addColorStop(i/3,v));
+ circle(0,0,.64,glass,on?'#ffe197':'#af5953',.06);
+ circle(-.24,-.3,.115,'#ffffffbf');
+ line([[.63,-.27],[.63,.27]],on?'#fff4bd':'#e09494',.085);
+ if(!rigFocus&&zoom>=7){
+  const yy=l.a.y<10?1.41:-1.41;
+  rect(-.84,yy-.46,1.68,.92,.18,'#101b2bee');
+  txt('L'+l.i,0,yy,.68,'#ffdf88',700)
+ }
+ if(zoom>=17||focus){
+  for(const [u,s] of [[-1,'+'],[1,'−']]){
+   circle(u,0,.32,'#101c2b');txt(s,u,0,.55,u<0?'#ffad9a':'#eef9ff',800)
+  }
+ }
+ c.restore()
+}
+function rigTags(g){
+ const boxes=[],unit=Math.max(.59,11/zoom);
+ for(let p of g.parts){
+  for(let [h,side] of [[p.a,0],[p.z,1]]){
+   const title=(p.kind==='LED'?(side?'−':'+'):'')+rigAddr(h);
+   const w=(title.length*.62+.8)*unit,v=1.52*unit;
+   let x,y;
+   for(const [sx,sy] of [[side?1:-1,h.y<10?-1:1],[side?1:-1,h.y<10?1:-1],[side?-1:1,-1],[side?-1:1,1],[0,-2.7],[0,2.7]]){
+    x=h.x+sx*(w*.5+.68);y=h.y+sy*(v*.5+.7);
+    if((x-w*.5)*zoom+ox<3||(x+w*.5)*zoom+ox>vw-3)continue;
+    if(!boxes.some(o=>Math.abs(o.x-x)<(w+o.w)*.52&&Math.abs(o.y-y)<v*1.1)&&!g.hs.some(q=>Math.abs(q.x-x)<w*.5+.3&&Math.abs(q.y-y)<v*.5+.35))break
+   }
+   boxes.push({x,y,w});
+   const ink=p.kind==='LED'?'#ffe688':'#87ffe1';
+   line([[h.x,h.y],[x,y]],'#0a3141',.09);
+   rect(x-w/2,y-v/2,w,v,.18,'#092535',ink,.055);
+   txt(title,x,y,unit,ink,700)
+  }
+ }
+}
+function benchDraw(){
+ const t=benchCase,{leds,resistors,leads,groups,points}=t.rig;
+ const focus=rigFocus,active=groups.find(g=>g.n===focus);
+ c.save();
+ function drawParts(arr,fn){
+  for(const p of arr){
+   c.globalAlpha=focus&&p.n!==focus?.15:1;
+   fn(p,p.n===focus)
+  }
+ }
+ drawParts(leads,(w,hi)=>{
+  for(const [i,path] of w.paths.entries()){
+   const col=w.kind==='gnd'||i?'#334762':w.kind==='wire'?'#ffac19':w.kind==='clock'?'#13c5df':'#bd76fa';
+   line(path,'#1219289c',hi?.42:.27);
+   line(path,col,hi?.29:.17);line(path,'#ffffff5c',.047)
+  }
+  if(w.external){
+   let {x,y}=w.external,clk=w.kind==='clock';
+   rect(x-1.7,y-.63,3.4,1.26,.24,'#182538',clk?'#64e7ff':'#cf97ff',.09);
+   if(clk)line([[x-1,y+.19],[x-.46,y+.19],[x-.46,y-.19],[x+.4,y-.19],[x+.4,y+.19],[x+1,y+.19]],'#75edff',.13);
+   else{
+    for(let d of [-.82,.82])circle(x+d,y+.14,.14,'#d9c7ff');
+    line([[x-.82,y+.14],[x+.67,y-.27]],'#f0daff',.11)
+   }
+   txt(w.n,x,y+(y<0?-1.12:1.12),.69,day?'#142839':'#d1daeb',700)
+  }
+ });
+ drawParts(resistors,rigResistor);
+ drawParts([...leads,...resistors],(p,hi)=>{
+  for(let h of [p.a,p.z]){
+   const color=p.kind==='wire'?'#ffbe39':h.r.endsWith('+')?'#ec3846':h.r.endsWith('−')?'#407bdf':'#01b79f';
+   circle(h.x,h.y,hi?.32:.228,'#11202c',hi?'#1fffd3':color,hi?.14:.075);circle(h.x,h.y,.1,color)
+  }
+ });
+ drawParts(points,p=>circle(p.a.x,p.a.y,.41,null,'#0477a6',.14));
+ drawParts(leds,rigBulb);
+ c.globalAlpha=1;
+ if(active&&active.parts.length)rigTags(active);
+ if(focus&&!active?.parts.length){
+  const h=t.slots[focus].h;
+  circle(h.x,h.y,.63,null,'#013446',.25);circle(h.x,h.y,.63,null,'#36ffbf',.12);
+  const fs=Math.max(.6,11/zoom),title=focus+' · '+rigAddr(h),w=(title.length*.62+1)*fs,y=h.y+(h.y<10?1:-1)*(1.25+fs);
+  rect(h.x-w/2,y-.82*fs,w,fs*1.64,.22,'#0d2736');txt(title,h.x,y,fs,'#8affd9',700)
+ }
+ if(t.key&&rigOn){
+  const key=byId['S'+(keys.indexOf(t.key)+1)];
+  circle(key.pins[0].h.x+.5,key.pins[0].h.y-.4,.94,null,'#00dfb3',.19)
+ }
+ if(t.sound&&rigOn){
+  let h=byId.BZ1.pins[0].h;
+  circle(h.x+1,h.y,1.9,null,'#00bf89',.16)
+ }
+ c.restore()
+}
+function rigHit(x,y){
+ const rig=benchCase.rig,px=(x-ox)/zoom,py=(y-oy)/zoom;
+ for(let p of rig.leds)if(Math.hypot(p.a.x+.5-px,p.a.y-py)<Math.max(.84,6/zoom))return p.n;
+ const near=(a,b)=>{
+  const u=b.x-a.x,v=b.y-a.y;
+  const f=Math.max(0,Math.min(1,((px-a.x)*u+(py-a.y)*v)/(u*u+v*v||1)));
+  return Math.hypot(a.x+f*u-px,a.y+f*v-py)
+ };
+ let best=Math.max(.29,4/zoom),result=null;
+ function match(n,d){if(d<best){best=d;result=n}}
+ for(let [n,{h}] of Object.entries(benchCase.slots))match(n,near(h,h));
+ for(let p of rig.resistors)match(p.n,near(p.a,p.z)*.6);
+ for(let w of rig.leads){
+  if(w.external)match(w.n,near(w.external,w.external)*.25);
+  for(let path of w.paths)for(let i=1;i<path.length;i++){
+   const [a,b]=path[i-1],[u,v]=path[i];match(w.n,near({x:a,y:b},{x:u,y:v}))
+  }
+ }
+ return result
+}
+function rigZoom(n){
+ rigFocus=benchPoint=n;
+ if(!n){render(true);fit(true);return}
+ const g=benchCase.rig.groups.find(g=>g.n===n),pts=g?[...g.hs,...g.parts.filter(p=>p.external).map(p=>p.external)]:[benchCase.slots[n].h];
+ const x=pts.map(h=>h.x),y=pts.map(h=>h.y),l=Math.min(...x),r=Math.max(...x),a=Math.min(...y),b=Math.max(...y);
+ render(true);const top=mini()?55:72,foot=$('benchDock').offsetHeight+(mini()?65:93);
+ zoom=Math.max(2,Math.min(40,(vw-18)/(r-l+10),Math.max(90,vh-top-foot)/(b-a+7)));
+ ox=vw/2-zoom*(r+l)/2;oy=(vh+top-foot)/2-zoom*(a+b)/2;
+ render(true);schedule()
+}
+function rigPick(n){rigZoom(n===rigFocus?null:n)}
+function rigRow(g){
+ const light=g.desc.startsWith('L')&&g.parts.some(p=>p.kind==='LED');
+ return btn('probe:'+g.n,g.n,'<b>'+g.desc+'</b><span>'+g.n+'</span><code>'+g.details+'</code>','rigRow'+(light?' rigLed':'')+(rigFocus===g.n?' on':''))
+}
+function rigTools(t){
+ const p=t.rig,led=p.leds.length;
+ if(t.meter)return '<p>القياس ده من غير كهربا. اضغط على نقطة لتحديد مكانها.</p>';
+ return '<div class="rigTools">'+btn('rigPower',rigOn?'إطفاء المعاينة':'تشغيل المعاينة',rigOn?'◉ المعاينة شغالة':'○ المعاينة مطفأة',rigOn?'on':'')+btn('rigAll','إظهار الكل','كل التوصيلات')+'</div>'+
+ '<p class="small">'+(led?('جهّز '+led+' لمبات حمرا 3 مم، لكل واحدة مقاومة 2 kΩ وسلك أصفر للخرج. '):'')+'اضغط على أي قطعة أو سلك عشان تعزل مساره وتشوف أرقام الفتحات. اضغط تاني للرجوع.</p>'
 }
 function benchDock(){
  const dock=$('benchDock');
  dock.hidden=page!=='LED Test'||!!selection;
  if(dock.hidden)return;
- const t=benchCase;
- dock.innerHTML='<div class="testCaption"><strong>B'+t.b+'</strong> '+t.name+' <span>· المتوقع</span></div><div class="testLamps">'+t.outputs.map(n=>{
-  const {h,how}=t.slots[n];
+ const t=benchCase,p=t.rig,g=p.groups.find(g=>g.n===rigFocus);
+ const title=g?g.n+' · '+g.desc:'B'+t.b+' · '+t.name;
+ const tools=(t.meter?'':btn('rigPower','تشغيل أو إطفاء المعاينة',rigOn?'◉ ON':'○ OFF',rigOn?'on':''))+btn('rigAll','كل التوصيلات',icon('fit',14)+' الكل');
+ dock.innerHTML='<div class="rigHead"><strong>'+title+'</strong>'+tools+'</div>'+
+ (g?'<div class="rigFocus" dir="ltr">'+g.details.split('<br>').join(' &nbsp; | &nbsp; ')+'</div>':'')+
+ '<div class="testLamps">'+t.outputs.map(n=>{
+  const {how}=t.slots[n],l=p.leds.find(o=>o.n===n);
   const label=n.replace(/^.*\.seg\./,'');
-  return btn('probe:'+n,n+' · '+h.id,'<i class="'+how.split(' ')[0]+'"></i><b>'+label+'</b><small>'+how+'</small>',benchPoint===n?'on':'')
+  return btn('probe:'+n,n+' · '+t.slots[n].h.id,(l?'<i class="'+(rigOn?how:'OFF')+'"></i>':'')+'<b>'+label+'</b><small>'+(l?'L'+l.i+' · '+(rigOn?how:'OFF'):how)+'</small>',rigFocus===n?'on':'')
  }).join('')+'</div>'
 }
 
@@ -1330,6 +1669,8 @@ function cycle(){
  sim.step();for(let n of clocks){sim.set(n,1);sim.set(n,0)}
 }
 function animate(now){
+ if(page==='LED Test'&&rigOn&&benchCase.blink&&now-rigLast>=700){rigLast=now;rigFlash=!rigFlash;schedule()}
+
  if(running){
  phase+=Math.min(100,now-lastFrame)/1000*hz(pot,fast)*speed;
  let count=Math.min(500,Math.floor(phase));phase-=Math.floor(phase);
@@ -1347,18 +1688,20 @@ document.addEventListener('click',e=>{
  let [a,z]=action.split(':'),i=+z;
  if(page==='Simulate'&&['run','tick','key','fixture'].includes(a))enableBuzzer();
  switch(a){
- case 'probe':if(page==='LED Test'&&benchCase.slots[z]){benchPoint=z;target(benchCase.slots[z].h);render(true)}break;
+ case 'rigPower':rigOn=!rigOn;rigFlash=true;render(true);break;
+ case 'rigAll':rigZoom(null);break;
+ case 'probe':if(page==='LED Test'&&benchCase.slots[z])rigPick(z);break;
  case 'testStep':benchSelect(bs[0],i);break;
  case 'testMark':benchMark(z);break;
  case 'theme':day=!day;save('day',day);toolbar();schedule();break;
  case 'view':schem=!!i;toolbar();stage.animate([{opacity:.32},{opacity:1}],{duration:220});schedule();break;
- case 'page':changePage(z);break;
+ case 'page':stage.style.cursor='';changePage(z);break;
  case 'board':
  if(!i){pairing=false;setBoards([]);break}
  if(pairing){let arr=bs.includes(i)?bs.filter(b=>b!==i):[...bs.slice(-1),i];if(arr.length===2)pairing=false;setBoards(arr)}
  else setBoards([i]);break;
  case 'pair':pairing=!pairing;toolbar();$('hint').innerHTML=pairing?'Choose two boards':icon('hand',15)+' Drag to pan';break;
- case 'fit':fit(true);break;case 'home':fit(false);break;
+ case 'fit':if(page==='LED Test')rigZoom(null);else fit(true);break;case 'home':fit(false);break;
  case 'minus':zoomAt(.8);break;case 'plus':zoomAt(1.25);break;
  case 'layers':$('layers').hidden=!$('layers').hidden;break;
  case 'resetLayers':Object.keys(layer).forEach(k=>layer[k]=true);toolbar();schedule();break;
@@ -1413,8 +1756,7 @@ function pick(px,py){
  }}
 function tap(x,y){
  if(page==='LED Test'){
-  const found=Object.entries(benchCase.slots).find(([n,{h}])=>Math.hypot(ox+h.x*zoom-x,oy+h.y*zoom-y)<Math.max(6,zoom*.48));
-  if(found){benchPoint=found[0];target(found[1].h);render(true)}
+  const n=rigHit(x,y);if(n||rigFocus)rigPick(n);
   return
  }
  let a=pick(x,y);
@@ -1430,7 +1772,7 @@ stage.onpointermove=e=>{
  let a=point(e);
  if(!pointers.has(e.pointerId)){
  if(e.pointerType==='touch')return;
- let s=pick(...a),tip=$('tip');tip.textContent=s?.w?s.w.n+' · '+s.w.a.id+' → '+s.w.z.id:s?.k?s.p.id+' #'+s.k.num+' '+s.k.label+' · '+s.k.h.id+' · '+(s.n||'NC'):s?.p?s.p.id+' · '+s.p.value:'';
+ let s=pick(...a),tip=$('tip');if(page==='LED Test'){let pin=rigHit(...a);stage.style.cursor=pin?'pointer':'grab';tip.textContent=pin?pin+' · '+benchCase.slots[pin].h.id:'';tip.style.left=Math.max(4,Math.min(innerWidth-200,e.clientX+15))+'px';tip.style.top=(e.clientY-40)+'px';return}stage.style.cursor='';tip.textContent=s?.w?s.w.n+' · '+s.w.a.id+' → '+s.w.z.id:s?.k?s.p.id+' #'+s.k.num+' '+s.k.label+' · '+s.k.h.id+' · '+(s.n||'NC'):s?.p?s.p.id+' · '+s.p.value:'';
  tip.style.left=Math.min(innerWidth-285,e.clientX+15)+'px';tip.style.top=(e.clientY-40)+'px';return
  }
  let pre=center();pointers.set(e.pointerId,a);let post=center();if(Math.hypot(a[0]-origin[0],a[1]-origin[1])>4)dragged=true;
@@ -1440,7 +1782,14 @@ stage.onpointerleave=()=>$('tip').textContent='';
 stage.onpointerup=e=>{pointers.delete(e.pointerId);if(!dragged)tap(...point(e))};
 stage.onpointercancel=e=>pointers.delete(e.pointerId);
 stage.onwheel=e=>{e.preventDefault();zoomAt(Math.exp(-e.deltaY*.0016),...point(e))};
-stage.onkeydown=e=>{if(e.key==='+')zoomAt(1.2);if(e.key==='-')zoomAt(.8);if(e.key==='Escape'){selection=null;render()}};
+stage.onkeydown=e=>{if(e.key==='+')zoomAt(1.2);if(e.key==='-')zoomAt(.8);if(e.key==='Escape'){selection=null;if(page==='LED Test')rigZoom(null);else render()}};
 $('map').onclick=e=>{let b=Math.min(7,Math.floor(e.offsetY/$('map').clientHeight*7)+1);if(!visible().includes(b))setBoards([b]);else fit(true,b)};
 render();resize();new ResizeObserver(resize).observe(stage);requestAnimationFrame(animate);
+function openBenchLink(){
+ const route=location.hash.match(/^#led-test(?:\/B([1-7]))?(?:\/([0-9]{1,2}))?$/i);
+ if(!route)return;
+ const b=Number(route[1]||1);
+ page='LED Test';running=false;clocks.clear();benchSelect(b,Number(route[2]||1)-1)
+}
+window.addEventListener('hashchange',openBenchLink);openBenchLink();
 </script></body></html>

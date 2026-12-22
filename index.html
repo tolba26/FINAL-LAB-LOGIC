@@ -913,7 +913,7 @@ function draw(){
  let inc=b=>vis.includes(b)&&oy+yb(b)*zoom<vh&&oy+(yb(b)+H+1.5)*zoom>0;
  for(let b of vis)if(inc(b))board(b);
  let important=[],muted=sel||partSel||build;
- for(let w of D.wires){
+ for(let w of inPair56()?pair56Wires:D.wires){
  let hi=build?build.w===w:sel?w.n===sel:partSel?.pins.some(k=>k.n===w.n&&![V,G].includes(k.n));
  if(isBench()&&crossW(w))continue;
  if(!hi&&!layer[signalLayer(w.group)])continue;
@@ -926,7 +926,7 @@ function draw(){
  }
  c.globalAlpha=1;
  if(page==='Build'&&plan.startsWith('B')){const pb=+plan.slice(1);for(const w of D.wires)if(crossW(w))for(const h of [w.a,w.z])if(h.b===pb&&vis.includes(pb)){const x=h.x,y=h.y+yb(h.b);c.setLineDash([.12,.1]);circle(x,y,.3,null,palette[w.group]||'#999',.07);c.setLineDash([])}}
- if(schem)for(let h of Object.values(D.strips)){
+ if(schem&&!inPair56())for(let h of Object.values(D.strips)){
  if(!inc(h.b)||!h.net||h.holes[0].rail)continue;
  let a=h.holes.filter(j=>j.pin||j.wire);if(a.length<2)continue;
  c.globalAlpha=muted&&sel!==h.net?.11:.75;
@@ -963,8 +963,13 @@ function mapDraw(){
 
 let plan=get('plan','all');if(plan==='join')plan='J2';
 const crossW=w=>w.a.b!==w.z.b,planKey=k=>plan==='all'?k:k+'.'+plan,stageWires=k=>D.wires.filter(w=>crossW(w)&&Math.max(w.a.b,w.z.b)===k),stageName=k=>'Join '+(k===2?'B1':'B1–B'+(k-1))+' + B'+k,stageBoards=k=>[...Array(k)].map((_,i)=>i+1);
+const pair56Wires=stageWires(6).filter(w=>w.a.b===5||w.z.b===5);
+const inPair56=()=>page==='Build'&&plan==='P56';
+const pair56Hash='#build/B5-B6';
 function makeSteps(pl){
  const out=[];
+ if(pl==='P56')return [...pair56Wires].sort((a,b)=>a.mm-b.mm)
+  .map(w=>({b:6,name:'B5 ↔ B6',w}));
  if(/^J\d$/.test(pl)){
   const k=+pl.slice(1),ws=stageWires(k),nm=stageName(k);
   for(const w of ws.filter(w=>w.type==='rail'))out.push({b:k,name:nm+' · power rails',w});
@@ -986,6 +991,8 @@ function makeSteps(pl){
 let steps=makeSteps(plan);
 buildIndex=get(planKey('index'),0);completed=new Set(get(planKey('done'),[]));
 function setPlan(p){plan=p;save('plan',p);steps=makeSteps(p);buildIndex=Math.max(0,Math.min(steps.length-1,get(planKey('index'),0)));completed=new Set(get(planKey('done'),[]));
+ if(p==='P56'){pairing=false;setBoards([5,6]);return}
+ if(location.hash===pair56Hash)history.replaceState(null,'',location.pathname+location.search);
  if(p.startsWith('B'))setBoards([+p.slice(1)]);else if(p.startsWith('J'))setBoards(stageBoards(+p.slice(1)));else setBoards([]);render(true)}
 buildIndex=Math.max(0,Math.min(steps.length-1,buildIndex));
 const guidance=[
@@ -1019,8 +1026,16 @@ function overview(){
  return (bs.length?bs.map(guideBoard).join(''):'')+sec(apart(lit('Board stack'),'<span class="small">7 × GL-12</span>'),'<div class="stack">'+D.boards.map(o=>btn('board:'+o.b,o.name,'<b>B'+o.b+'</b><span>'+o.name+'<small>'+desc[o.b-1]+'</small></span>'+icon('right',15),'boardlink '+(bs.includes(o.b)?'on':''))).join('')+'</div>')+sec(lit('Wire colors'),legend())+sec(lit('Workspace'),'<p class="small">Click a part for its pins or a wire for its full net. Drag to pan. Pinch or scroll to zoom. Use the pair icon to compare two boards.</p>',btn('page:Guide','Build notes','Read build notes '+icon('right')))
 }
 function buildContent(){
- let st=steps[buildIndex],w=st.w,done=completed.has(buildIndex);
- return sec(lit('Plan'),'<select class="full" id="plan">'+[['all','Whole project · one builder'],...D.boards.map(o=>['B'+o.b,'Team · build B'+o.b+' alone ('+D.wires.filter(w=>w.a.b===o.b&&w.z.b===o.b).length+' own wires)']),...D.boards.slice(1).map(o=>['J'+o.b,'Team · '+stageName(o.b)+' ('+stageWires(o.b).length+' wires)'])].map(([v,t])=>'<option value="'+v+'" '+(v===plan?'selected':'')+'>'+t+'</option>').join('')+'</select>'+(plan.startsWith('J')?'<p class="small">Snap B'+plan.slice(1)+' under the boards already joined. Only the wires still missing are shown: the ones that join B'+plan.slice(1)+' to the boards above it. When done, pick the next stage.</p>':plan!=='all'?'<p class="small">Only the wires with both ends on B'+plan.slice(1)+'. Hollow rings mark holes kept free for the joining wires later; leave them empty.</p>':''))+sec(apart(lit('Step '+(buildIndex+1)+' of '+steps.length),chip(completed.size+' done')),'<progress value="'+completed.size+'" max="'+steps.length+'"></progress>',apart('<h3>B'+st.b+' · '+st.name+'</h3>',sq('refit','Locate step','fit')),w?'<h2>'+glyph(w.n)+'</h2><div class="mono">'+w.id+' · Cut '+w.mm+' mm<br>'+w.a.id+' → '+w.z.id+'</div>'+(hopsChip(w)?'<div class="small">Lay this one flat over its own chip.</div>':''):'<strong>Place '+st.p.id+' · '+st.p.value+'</strong>',row(sq('prev','Previous step','left'),btn('done','Mark complete',done?'Completed ✓':'Complete & next','primary grow'),sq('next','Next step','right')),apart(btn('unmark','Toggle completion',done?'Undo check':'Check only','tiny'),btn('allW','Show all wires',showStep?'Show all':'This step only','tiny')), '<select class="full" id="jump">'+steps.map((s,i)=>'<option value="'+i+'" '+(i===buildIndex?'selected':'')+'>'+(completed.has(i)?'✓ ':'')+(i+1)+' · B'+s.b+' '+(s.p?s.p.id+' '+s.p.value:s.w.n+' '+s.w.id)+'</option>').join('')+'</select>')+(st.p?partInfo(st.p,true):sec(lit('Route · bend points'),'<p class="small">Coordinates in 2.54 mm pitches from each board’s upper left. Use the hole names above for insertion. Allow extra length for raised crossings.</p>','<div class="mono">'+w.path.map(h=>'B'+h.b+' &nbsp; x '+h.x.toFixed(1)+' &nbsp; y '+h.y.toFixed(1)).join('<br>')+'</div>'))+guideBoard(st.b)
+ let st=steps[buildIndex],w=st.w,done=completed.has(buildIndex),pair=inPair56();
+ const planOptions=[
+  ['all','Whole project · one builder'],
+  ['P56','B5 ↔ B6 only ('+pair56Wires.length+' wires)'],
+  ...D.boards.map(o=>['B'+o.b,'Team · build B'+o.b+' alone ('+D.wires.filter(w=>w.a.b===o.b&&w.z.b===o.b).length+' own wires)']),
+  ...D.boards.slice(1).map(o=>['J'+o.b,'Team · '+stageName(o.b)+' ('+stageWires(o.b).length+' wires)'])
+ ];
+ const planHelp=pair?'<p class="small">Only direct wires between B5 and B6. Select a wire to see its holes and cut length.</p>':
+  plan.startsWith('J')?'<p class="small">Snap B'+plan.slice(1)+' under the boards already joined. Only the wires still missing are shown: the ones that join B'+plan.slice(1)+' to the boards above it. When done, pick the next stage.</p>':plan!=='all'?'<p class="small">Only the wires with both ends on B'+plan.slice(1)+'. Hollow rings mark holes kept free for the joining wires later; leave them empty.</p>':'';
+ return sec(lit('Plan'),'<select class="full" id="plan">'+planOptions.map(([v,t])=>'<option value="'+v+'" '+(v===plan?'selected':'')+'>'+t+'</option>').join('')+'</select>'+planHelp)+sec(apart(lit('Step '+(buildIndex+1)+' of '+steps.length),chip(completed.size+' done')),'<progress value="'+completed.size+'" max="'+steps.length+'"></progress>',apart('<h3>'+(pair?st.name:'B'+st.b+' · '+st.name)+'</h3>',sq('refit','Locate step','fit')),w?'<h2>'+glyph(w.n)+'</h2><div class="mono">'+w.id+' · Cut '+w.mm+' mm<br>'+w.a.id+' → '+w.z.id+'</div>'+(hopsChip(w)?'<div class="small">Lay this one flat over its own chip.</div>':''):'<strong>Place '+st.p.id+' · '+st.p.value+'</strong>',row(sq('prev','Previous step','left'),btn('done','Mark complete',done?'Completed ✓':'Complete & next','primary grow'),sq('next','Next step','right')),apart(btn('unmark','Toggle completion',done?'Undo check':'Check only','tiny'),btn('allW','Show all wires',showStep?'Show all':'This step only','tiny')), '<select class="full" id="jump">'+steps.map((s,i)=>'<option value="'+i+'" '+(i===buildIndex?'selected':'')+'>'+(completed.has(i)?'✓ ':'')+(i+1)+' · '+(pair?'B5 ↔ B6 ':'B'+s.b+' ')+(s.p?s.p.id+' '+s.p.value:s.w.n+' '+s.w.id)+'</option>').join('')+'</select>')+(st.p?partInfo(st.p,true):sec(lit('Route · bend points'),'<p class="small">Coordinates in 2.54 mm pitches from each board’s upper left. Use the hole names above for insertion. Allow extra length for raised crossings.</p>','<div class="mono">'+w.path.map(h=>'B'+h.b+' &nbsp; x '+h.x.toFixed(1)+' &nbsp; y '+h.y.toFixed(1)).join('<br>')+'</div>'))+(pair?'':guideBoard(st.b))
 }
 const icName={'190':['Up/down decade counter','عداد'],'47':['BCD → 7-segment decoder','ديكودر للشاشة'],'83A':['4-bit adder','جامع'],'153':['Dual 4-to-1 data selector','مالتي بلكسر'],'32':['4 × OR gate','بوابة OR'],'04':['6 × NOT gate','بوابة NOT'],'00':['4 × NAND gate','بوابة NAND'],'11':['3 × 3-input AND gate','بوابة AND بـ 3 دخول'],'14':['6 × NOT gate with Schmitt input','NOT شميت'],'07':['6 × open-collector buffer','بافر'],'112A':['Dual J-K flip-flop','فليب فلوب'],'30':['8-input NAND gate','NAND بـ 8 دخول'],'08':['4 × AND gate','بوابة AND'],'555':['Timer (makes the clock pulses)','تايمر']};
 const bandText={'150 Ω':'brown-green-brown','330 Ω':'orange-orange-brown','1 kΩ':'brown-black-red','10 kΩ':'brown-black-orange','4.7 kΩ':'yellow-violet-red','180 Ω':'brown-grey-brown','2 kΩ':'red-black-red','100 kΩ':'brown-black-yellow'};
@@ -1892,7 +1907,8 @@ function toolbar(){
  document.body.classList.toggle('day',day);
  $('views').innerHTML=btn('view:0','Breadboard',icon('board')+'Breadboard',schem?'':'on')+btn('view:1','Schematic',icon('scheme')+'Schematic',schem?'on':'');
  document.querySelector('nav').innerHTML=Object.entries(modes).map(([n,k])=>(n==='Guide'?'<div class="spacer"></div>':'')+btn('page:'+n,n,icon(k,21)+n,page===n?'on':'')).join('');
- $('boards').innerHTML=btn('board:0','All boards','All<span class="hideSmall"> boards</span>',!bs.length?'on':'')+'<div class="sep"></div>'+names.map((n,i)=>btn('board:'+(i+1),n,'B'+(i+1),bs.includes(i+1)?'on':'')).join('')+'<div class="sep"></div>'+sq('pair','Pick two boards', 'pair',pairing?'on':'');
+ $('map').style.display=inPair56()?'none':'';
+ $('boards').innerHTML=inPair56()?btn('fit','Fit B5 and B6','B5 ↔ B6','on'):btn('board:0','All boards','All<span class="hideSmall"> boards</span>',!bs.length?'on':'')+'<div class="sep"></div>'+names.map((n,i)=>btn('board:'+(i+1),n,'B'+(i+1),bs.includes(i+1)?'on':'')).join('')+'<div class="sep"></div>'+sq('pair','Pick two boards', 'pair',pairing?'on':'');
  $('layers').innerHTML=apart(lit('Layers'),btn('resetLayers','Show all','Show all','tiny'))+Object.keys(layer).map(k=>'<label class="row layer">'+(k==='labels'?icon('board'):swatch(k==='BCD'?'bit1':k))+'<span class="grow">'+(k==='power'?'Power & ground':k[0].toUpperCase()+k.slice(1))+'</span><input type="checkbox" data-layer="'+k+'" '+(layer[k]?'checked':'')+'></label>').join('')
 }
 function render(keep=false){
@@ -1900,13 +1916,18 @@ function render(keep=false){
  toolbar();
  let title=selection?(selection.search?'Find a connection':selection.p?'Component':'Net inspector'):{Explore:'Board navigator',Build:'Build mode','LED Test':'LED Test · اختبار البوردة',Meter:'Meter · الأفوميتر',Parts:'Parts & wiring',Checks:'Verification',Simulate:'Simulation',Guide:'Build guide'}[page];
  $('phead').innerHTML=apart('<h2>'+title+'</h2>',row(selection?sq('clear','Back','close'):page==='Explore'?chip('GL-12'):'',sq('collapse','Toggle panel',aside.classList.contains('collapsed')?'up':'down','mobile')));
- $('panel').innerHTML=selection?(selection.search?sec('<input type="text" id="query" placeholder="Net, part, or B3-f27" autocomplete="off">','<div class="pinlist" id="matches"></div>'):selection.p?partInfo(selection.p):netInfo(selection.n,selection.wire)):({Explore:overview,Build:buildContent,'LED Test':ledPanel,Meter:benchPanel,Simulate:simContent,Parts:partsContent,Guide:guide,Checks:checkContent}[page])();
+ $('panel').innerHTML=selection?(selection.search?sec('<input type="text" id="query" placeholder="'+(inPair56()?'Wire, signal, or hole':'Net, part, or B3-f27')+'" autocomplete="off">','<div class="pinlist" id="matches"></div>'):selection.p?partInfo(selection.p):netInfo(selection.n,selection.wire)):({Explore:overview,Build:buildContent,'LED Test':ledPanel,Meter:benchPanel,Simulate:simContent,Parts:partsContent,Guide:guide,Checks:checkContent}[page])();
  $('panel').scrollTop=pos;
  if($('query')){search();$('query').focus()}
  schedule()
 }
 function search(){
  let q=$('query').value.trim().toLowerCase().replace(/([tb])-/,'$1−');
+ if(inPair56()){
+  $('matches').innerHTML=steps.map(({w},i)=>[w.id,w.n,w.a.id,w.z.id].some(t=>t.toLowerCase().includes(q))
+   ?trace('jumpWire:'+i,w.id+' · '+w.n,w.a.id+' → '+w.z.id):'').join('')||'No match';
+  return
+ }
  $('matches').innerHTML=[...D.parts.filter(p=>[p.id,p.value,'B'+p.b,...p.pins.map(k=>k.h.id)].some(x=>x.toLowerCase().includes(q))).map(p=>trace('part:'+p.id,p.id+' · '+p.value,'B'+p.b)),...Object.values(D.nets).filter(n=>n.name.toLowerCase().includes(q)||n.wires.some(w=>[w.id,w.a.id,w.z.id].some(s=>s.toLowerCase()===q))).map(n=>trace('net:'+n.name,glyph(n.name),n.pins.length+' pins'))].join('')||'No match'
 }
 function runChecks(){
@@ -1934,10 +1955,11 @@ function focusStep(){
 function changePage(n){
   if(n===page&&n==='Simulate'){selection=null;render();return}
  if(page==='Simulate'&&bs.length){sim=model();sim.set('CLK555',0);sim.toggle('FORMAT',1);sim.seed(37476);sim.toggle('RUN',1)}
+ if(inPair56()&&n!=='Build'&&location.hash===pair56Hash)history.replaceState(null,'',location.pathname+location.search);
  if(isBench()&&!['LED Test','Meter'].includes(n)&&/^#(meter|led-test)/i.test(location.hash))try{history.replaceState(null,'',location.pathname+location.search)}catch{}
  page=n;running=false;selection=null;clocks.clear();aside.classList.remove('collapsed');
  if(n==='Meter'||n==='LED Test'){const b=bs[0]||1;benchSelect(b,benchCase?.b===b?benchIndex:0);return}
- if(n==='Build'){goStep(buildIndex);return}
+ if(n==='Build'){if(inPair56())setPlan(plan);else goStep(buildIndex);return}
  if(n==='Simulate'&&bs.length)sim=model(bs);
  if(n==='Checks'&&!testsDone)runChecks();render()
 }
@@ -2002,8 +2024,11 @@ document.addEventListener('click',e=>{
  case 'wire':{let w=D.wires.find(x=>x.id===z);selectNet(w.n,w);follow();break}
  case 'follow':follow();break;
  case 'clear':selection=null;if(page==='Build')goStep(buildIndex);else render();break;
+ case 'jumpWire':goStep(i);break;
  case 'prev':goStep(buildIndex-1);break;case 'next':goStep(buildIndex+1);break;case 'refit':goStep(buildIndex);break;
- case 'allW':showStep=!showStep;render(true);break;
+ case 'allW':
+  if(inPair56()&&!showStep){goStep(buildIndex);break}
+  showStep=!showStep;render(true);if(inPair56())fit(true);break;
  case 'done':case 'unmark':
  if(a==='unmark'&&completed.has(buildIndex))completed.delete(buildIndex);else completed.add(buildIndex);
  save(planKey('done'),[...completed]);if(a==='done')goStep(buildIndex+1);else render(true);break;
@@ -2039,6 +2064,7 @@ document.addEventListener('input',e=>{if(e.target.id==='query')search();if(e.tar
 function pick(px,py){
  let x=(px-ox)/zoom,y=(py-oy)/zoom,near=Math.max(.24,4/zoom);
  for(let j=hit.length-1;j>=0;j--){let a=hit[j];
+ if(inPair56()&&!a.w)continue;
  if(a.pts){for(let i=1;i<a.pts.length;i++){let [l,t]=a.pts[i-1],[r,b]=a.pts[i];if(x>=Math.min(l,r)-near&&x<=Math.max(l,r)+near&&y>=Math.min(t,b)-near&&y<=Math.max(t,b)+near)return a}}
  else if(x>=a.x&&x<=a.x+a.wid&&y>=a.y&&y<=a.y+a.hei)return a
  }}
@@ -2051,6 +2077,7 @@ function tap(x,y){
  let a=pick(x,y);
  if(!a){selection=null;render();return}
  if(a.p?.ctl&&page==='Simulate'&&a.p.kind!=='pot'){if(a.p.kind==='dip'){selection=null;document.querySelector('[data-act="sw:'+a.p.value+'"]')?.click();return}}if(a.p?.ctl&&page==='Simulate'&&a.p.kind!=='pot'){selection=null;render();document.querySelector('[data-act="'+(a.p.kind==='key'?'key':'sw')+':'+a.p.value+'"]')?.click();return}
+ if(inPair56()){goStep(steps.findIndex(s=>s.w===a.w));return}
  if(a.n)selectNet(a.n,a.w);else if(a.p)openThing({p:a.p})
 }
 const pointers=new Map();let dragged=false,origin;
@@ -2090,11 +2117,15 @@ stage.onwheel=e=>{e.preventDefault();zoomAt(Math.exp(-e.deltaY*.0016),...point(e
 stage.onkeydown=e=>{if(e.key==='+')zoomAt(1.2);if(e.key==='-')zoomAt(.8);if(e.key==='Escape'){selection=null;if(isBench())rigZoom(null);else render()}};
 $('map').onclick=e=>{let b=Math.min(7,Math.floor(e.offsetY/$('map').clientHeight*7)+1);if(!visible().includes(b))setBoards([b]);else fit(true,b)};
 render();resize();new ResizeObserver(resize).observe(stage);requestAnimationFrame(animate);
-function openBenchLink(){
+function openModeLink(){
+ if(location.hash===pair56Hash){
+  page='Build';running=false;clocks.clear();aside.classList.remove('collapsed');
+  setPlan('P56');return
+ }
  const route=location.hash.match(/^#(meter|led-test)(?:\/B([1-7]))?(?:\/([0-9]{1,2}))?$/i);
  if(!route)return;
  page=route[1].toLowerCase()==='meter'?'Meter':'LED Test';
  running=false;clocks.clear();benchSelect(Number(route[2]||1),Number(route[3]||1)-1)
 }
-window.addEventListener('hashchange',openBenchLink);openBenchLink();
+window.addEventListener('hashchange',openModeLink);openModeLink();
 </script></body></html>
